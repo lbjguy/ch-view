@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>영화롱폼 선정기준 · 국내 vs 해외 카테고리 비교표 (2026-12-17)</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel2: #1c222b;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --kr: #3fb950;
+    --en: #a371f7;
+    --warn: #d29922;
+    --danger: #f85149;
+    --teal: #39c5cf;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 28px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1520px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+  }
+  h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.3px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav-pills a {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--text);
+  }
+  .nav-pills a:hover { border-color: var(--accent); text-decoration: none; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 720px) { body { padding: 14px 12px 48px; } h1 { font-size: 20px; } }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .kpi .lbl { color: var(--muted); font-size: 12px; }
+  .kpi .val { font-size: 22px; font-weight: 800; margin: 4px 0; }
+  .kpi .desc { color: var(--muted); font-size: 12px; }
+
+  section { margin-bottom: 34px; }
+  h2 {
+    font-size: 18px;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hint { color: var(--muted); font-size: 12px; font-weight: 400; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 1120px) { .two-col { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .card-head {
+    padding: 12px 16px;
+    background: var(--panel2);
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    background: var(--panel2);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.clickable-row { cursor: pointer; transition: background 0.12s; }
+  tr.clickable-row:hover { background: rgba(88, 166, 255, 0.10); }
+  tr.active-cat { background: rgba(88, 166, 255, 0.18) !important; }
+
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .b-kr { background: rgba(63, 185, 80, 0.15); color: #56d364; border: 1px solid rgba(63, 185, 80, 0.35); }
+  .b-en { background: rgba(163, 113, 247, 0.15); color: #d2a8ff; border: 1px solid rgba(163, 113, 247, 0.35); }
+  .b-pure { background: rgba(57, 197, 207, 0.15); color: #56d4dd; border: 1px solid rgba(57, 197, 207, 0.35); }
+  .b-lic { background: rgba(210, 153, 34, 0.15); color: #e3b341; border: 1px solid rgba(210, 153, 34, 0.35); }
+  .b-ad { background: rgba(248, 81, 73, 0.15); color: #ff7b72; border: 1px solid rgba(248, 81, 73, 0.35); }
+  .b-small { background: rgba(88, 166, 255, 0.18); color: #79c0ff; border: 1px solid rgba(88, 166, 255, 0.4); }
+  .b-era { background: #21262d; color: #c9d1d9; border: 1px solid #30363d; }
+
+  .toolbar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .grp-label { color: var(--muted); font-size: 12px; margin-right: 2px; font-weight: 600; }
+  button.btn {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button.btn:hover { border-color: var(--accent); }
+  button.btn.active {
+    background: var(--accent);
+    color: #0d1117;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  select, input[type="text"] {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  input[type="text"] { min-width: 230px; flex: 1; max-width: 340px; }
+  .thumb {
+    width: 96px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    display: block;
+    background: #000;
+  }
+  .title-cell a { font-weight: 700; color: var(--text); display: inline-block; margin-bottom: 3px; }
+  .title-cell a:hover { color: var(--accent); }
+  .subline { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+  .ex-chip {
+    display: inline-block;
+    background: #21262d;
+    border: 1px solid #30363d;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 11px;
+    margin: 2px 3px 2px 0;
+    color: #c9d1d9;
+  }
+  .ex-chip:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+  .count-bar { color: var(--muted); font-size: 12.5px; margin-bottom: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .url-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+  .url-code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11px;
+    color: #8b949e;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    padding: 1px 6px;
+    user-select: all;
+  }
+  .copy-btn {
+    background: #21262d;
+    color: #c9d1d9;
+    border: 1px solid #30363d;
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .copy-btn.copied { background: rgba(63, 185, 80, 0.22); color: #56d364; border-color: #3fb950; }
+  .toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    background: #238636;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 0.18s, transform 0.18s;
+    z-index: 9999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🎬 영화롱폼 조회수 상위 74편 선정기준 · 국내 vs 해외 비교표</h1>
+      <div class="sub">조사 기간: 2026-11-15 ~ 2026-12-17 · 한국어 8분+ 영화·드라마 리뷰 상위 371편 중 순수 리뷰 74편(66만~564만 뷰) 전수 해부</div>
+    </div>
+    <nav class="nav-pills">
+      <a href="#sec-macro">1. 국내 vs 해외 큰 판</a>
+      <a href="#sec-cat">2. 카테고리별 비교 (클릭 필터)</a>
+      <a href="#sec-cross">3. 해외 선행 vs 국내 재수확 (12편)</a>
+      <a href="#sec-all">4. 전체 74편 클릭 목록</a>
+    </nav>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="lbl">순수 영화만(49편) 국내 vs 해외</div>
+      <div class="val"><span style="color:#d2a8ff">해외 61.2%</span> : <span style="color:#56d364">국내 38.8%</span></div>
+      <div class="desc">비광고(40편) 기준 해외 62.5%(25편) : 국내 37.5%(15편)</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">비광고 영화(40편) 구작 비중</div>
+      <div class="val" style="color:#56d4dd">77.5% (31편)</div>
+      <div class="desc">2019년 이전 구작만 50.0%(20편) · 최신작 22.5%(9편)</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">구독자 10만 미만 중소 대박</div>
+      <div class="val" style="color:#79c0ff">23편 (31.1%)</div>
+      <div class="desc">해외 14편(61%) · 국내 9편(39%) / 87%가 완전 오가닉</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">최신작(25~26) 광고·협찬 비율</div>
+      <div class="val" style="color:#ff7b72">국내 드라마·개봉 100%</div>
+      <div class="desc">개봉 신작 4편·국내 드라마 14편 전부 공식 협찬/콜라보</div>
+    </div>
+  </div>
+
+  <section id="sec-macro">
+    <h2>1. 국내(35편) vs 해외(39편) 큰 판 1:1 비교</h2>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>비교 항목</th>
+            <th>국내 작품 (35편)</th>
+            <th>해외 작품 (39편)</th>
+            <th>핵심 실전 해석</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>영화 vs 드라마/총정리</strong></td>
+            <td>영화 19편 · 드라마 14편 · 총정리 2편</td>
+            <td><strong>영화 30편</strong> · 드라마 5편 · 총정리 4편</td>
+            <td>순수 영화 롱폼 물량은 해외가 1.6배 많음</td>
+          </tr>
+          <tr>
+            <td><strong>유료광고·공식협찬 비중</strong></td>
+            <td><span class="badge b-ad">51.4% (18편)</span> 드라마 14 + 개봉작 4</td>
+            <td><span class="badge b-ad">23.1% (9편)</span> 애플TV·아마존·IPTV</td>
+            <td>국내 상위권 절반 이상은 방송사·OTT·배급사 협찬</td>
+          </tr>
+          <tr>
+            <td><strong>비광고 순수 자체선정</strong></td>
+            <td><span class="badge b-pure">22.9% (8편)</span></td>
+            <td><span class="badge b-pure">56.4% (22편)</span></td>
+            <td>광고·협의 없이 뚫기는 해외가 <strong>2.7배 유리</strong></td>
+          </tr>
+          <tr>
+            <td><strong>저작권 협의 (#B·나인플래너스)</strong></td>
+            <td><span class="badge b-lic">25.7% (9편)</span></td>
+            <td><span class="badge b-lic">20.5% (8편)</span></td>
+            <td>국내 구작은 배급사 협의 풀(나인플래너스 등) 활용 많음</td>
+          </tr>
+          <tr>
+            <td><strong>중소채널(&lt;10만) 66만~538만 대박</strong></td>
+            <td><span class="badge b-small">9편 (39%)</span> 느와르·마녀·멜로</td>
+            <td><span class="badge b-small">14편 (61%)</span> SF·생존·액션·총정리</td>
+            <td>구독 1천~1만 신규 채널이 가장 많이 터진 쪽은 해외 구작·총정리</td>
+          </tr>
+          <tr>
+            <td><strong>핵심 선정 공식</strong></td>
+            <td>① 구작 느와르·형사 ② 속편 편승(마녀·범도)</td>
+            <td>① 힘숨캐·은퇴킬러 ② 국내 기검증작 재수확 ③ 대작 총정리 ④ 애플·아마존 VOD 선점</td>
+            <td>국내는 <strong>차단 배급사 회피+느와르</strong>, 해외는 <strong>검증 공식 반복</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-cat">
+    <h2>2. 국내 vs 해외 카테고리별 비교표 <span class="hint">※ 아무 카테고리 행이나 클릭하면 아래 74편 목록이 바로 필터링됩니다 (배지 순서: <span class="badge b-pure">순수</span> <span class="badge b-lic">협의</span> <span class="badge b-ad">협찬</span>)</span></h2>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-head">
+          <span>🇰🇷 국내 카테고리 (6종 · 총 35편)</span>
+          <span class="badge b-kr">클릭 시 필터</span>
+        </div>
+        <table id="tbl-kr-cat">
+          <thead>
+            <tr>
+              <th>카테고리</th>
+              <th class="num">편수</th>
+              <th class="num">평균/최고</th>
+              <th class="num">중소</th>
+              <th>순수/협의/협찬</th>
+              <th>대표작 (클릭)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span>🌍 해외 카테고리 (6종 · 총 39편)</span>
+          <span class="badge b-en">클릭 시 필터</span>
+        </div>
+        <table id="tbl-en-cat">
+          <thead>
+            <tr>
+              <th>카테고리</th>
+              <th class="num">편수</th>
+              <th class="num">평균/최고</th>
+              <th class="num">중소</th>
+              <th>순수/협의/협찬</th>
+              <th>대표작 (클릭)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-cross">
+    <h2>3. 실측 검증: 해외 리캡 선행 vs 국내 기검증작 재수확 (12편) <span class="hint">※ 영상 제목·검색 링크 클릭 시 유튜브 새 탭 열림</span></h2>
+    <div class="card">
+      <table id="tbl-cross">
+        <thead>
+          <tr>
+            <th>작품명</th>
+            <th>이번 달 한국 대박 (클릭)</th>
+            <th>영어권 리캡 선행 (날짜·조회수)</th>
+            <th>국내 기존 선행작 (날짜·조회수)</th>
+            <th>선정 경로 판정</th>
+            <th>유튜브 검색</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-all">
+    <h2>4. 상위 74편 전체 인터랙티브 비교 목록</h2>
+    <div class="toolbar">
+      <div class="filter-row">
+        <span class="grp-label">국가:</span>
+        <button class="btn active" data-f="origin" data-v="ALL">전체 (74)</button>
+        <button class="btn" data-f="origin" data-v="국내">국내 (35)</button>
+        <button class="btn" data-f="origin" data-v="해외">해외 (39)</button>
+
+        <span class="grp-label" style="margin-left:10px;">협찬/계약:</span>
+        <button class="btn active" data-f="ad" data-v="ALL">전체</button>
+        <button class="btn" data-f="ad" data-v="순수">순수 자체선정 (32)</button>
+        <button class="btn" data-f="ad" data-v="협의">저작권 협의 (17)</button>
+        <button class="btn" data-f="ad" data-v="협찬">유료광고·협찬 (25)</button>
+
+        <span class="grp-label" style="margin-left:10px;">채널 규모:</span>
+        <button class="btn active" data-f="size" data-v="ALL">전체</button>
+        <button class="btn" data-f="size" data-v="SMALL">중소 &lt;10만 (23)</button>
+        <button class="btn" data-f="size" data-v="LARGE">대형 10만+ (51)</button>
+      </div>
+      <div class="filter-row">
+        <span class="grp-label">시기:</span>
+        <button class="btn active" data-f="era" data-v="ALL">전체</button>
+        <button class="btn" data-f="era" data-v="신작(25~26)">신작 25~26</button>
+        <button class="btn" data-f="era" data-v="중구작(20~24)">중구작 20~24</button>
+        <button class="btn" data-f="era" data-v="구작(~19)">구작 ~19</button>
+        <button class="btn" data-f="era" data-v="연계">속편·시즌연계</button>
+
+        <span class="grp-label" style="margin-left:10px;">카테고리:</span>
+        <select id="sel-cat">
+          <option value="ALL">전체 카테고리</option>
+        </select>
+
+        <span class="grp-label" style="margin-left:10px;">정렬:</span>
+        <button class="btn active" data-sort="views">조회수순</button>
+        <button class="btn" data-sort="ratio">구독자 대비 배율순</button>
+        <button class="btn" data-sort="date">최신 업로드순</button>
+
+        <input type="text" id="inp-q" placeholder="제목·채널·작품명·설명 검색 (예: 느와르, 나인플래너스, 마녀)" />
+        <button class="btn" id="btn-copy-urls">현재 목록 URL 일괄복사</button>
+        <button class="btn" id="btn-copy-title-urls">제목+URL 일괄복사</button>
+        <button class="btn" id="btn-reset">초기화</button>
+      </div>
+    </div>
+
+    <div class="count-bar"><span id="count-bar"></span></div>
+    <div id="toast" class="toast"></div>
+
+    <div class="card">
+      <table id="tbl-all">
+        <thead>
+          <tr>
+            <th class="num">#</th>
+            <th>썸네일</th>
+            <th>제목 / 작품명 / 설명 단서 (클릭 시 유튜브 이동)</th>
+            <th>채널 (구독자 · 배율)</th>
+            <th class="num">조회수</th>
+            <th class="num">길이</th>
+            <th>업로드</th>
+            <th>분류 배지</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+const DATA = {"items": [{"rank": 1, "id": "a1j8DxyxOk4", "views": 5646775, "subs": 1640000, "ratio": 3.4, "date": "20261201", "dur_m": 198, "channel": "Dramatic Choice", "title": "엘프와 오크의 전쟁이 시작됐다…《반지의 제왕: 힘의 반지 시즌3》 결말까지 몰아보기", "desc": "* 본 콘텐츠는 저작권자로부터 사용 허락 및 화이트리스트 승인을 검토 받는 동안 회원 먼저 공개합니다 00:00:00 《반지의 제왕: 힘의 반지 시즌3》 1-4화 01:43:22 《반지의 제왕: 힘의 반지 시즌3》 5-6화 02:16:51 《반지의 제왕: 힘의 반지 시즌3》 7-8화 《반지의 제왕: 힘의 반지 시즌3》 요약입니다 출처: 아마존프라임 《반지의 제왕: 힘의 반지 시즌3》 바로가기 링크 https://bit.ly/4eEfjKX #힘의반지시즌3 #아마존프라임 #어퍼컷Tube 어퍼컷Tube 맴버십 가입 링크 https://www.youtube.com/channel/UCuK80YHBZyyKrr2B1oHrgrw/join", "origin": "해외", "cat": "글로벌 OTT 드라마", "era": "신작(25~26)", "ad_type": "협의", "work": "반지의제왕 힘의반지 S3", "note": "화이트리스트·아마존프라임 링크"}, {"rank": 2, "id": "Klo1bX33uno", "views": 5380879, "subs": 80100, "ratio": 67.2, "date": "20261204", "dur_m": 33, "channel": "루나틱 무비", "title": "≪마블 공식≫둠스데이 보기 전 꼭 봐야 할 필수 영화 15편 총정리", "desc": "어벤져스: 둠스데이 보기 전, 이 영상 하나로 완벽하게 정리. 마블이 공개한 관람 전 필수 작품부터 알아야 할 핵심 설정까지 총정리했습니다. 재밌게 봐주시고, 둠스데이를 함께 볼 친구에게도 공유해주세요! #어벤져스둠스데이 #어벤져스 #둠스데이 #마블 00:00 둠스데이 세계관 01:08 캡틴 아메리카: 퍼스트 어벤져 03:20 어벤져스 04:46 인피니티 워 05:51 엔드게임 08:29 로키 시즌1 11:28 로키 시즌2 12:41 스파이더맨: 노 웨이 홈 15:42 닥터 스트레인지: 대혼돈의 멀티버스 16:41 인커전이란? 17:22 엑스맨 19:43 엑스맨 2 21:09 데드풀과 울버린 23:04 샹치와 텐 링즈의 전설 24", "origin": "해외", "cat": "프랜차이즈·속편 총정리", "era": "신작연계", "ad_type": "순수", "work": "어벤져스 둠스데이 전 15편", "note": "대작 개봉 전 필수 15편 정리"}, {"rank": 3, "id": "_FNrr5EoDwA", "views": 3203701, "subs": 2150000, "ratio": 1.5, "date": "20261126", "dur_m": 32, "channel": "KIMSISEON", "title": "와.. 배두나 연기 미쳤다..≪가족계획≫시즌2... 🔥 나오기 전에, 특별한 능력을 숨기는 가족들의 개웃긴 계획 ≪가족계획≫ 시즌1 몰아보기 (김시선 구성 및 해설)", "desc": "#쿠팡플레이 #배두나 #백윤식 #김시선 #드라마 📺 쿠팡플레이 시리즈 ≪가족계획≫ 시즌1, 1~4화의 내용입니다. 곧바로 5화 보러가기 https://coupangplay.app.link/G1wZC1A5m8b 곧 나올 ≪가족계획≫ 시즌2도, '쿠팡플레이'에서 보실 수 있습니다! 🚀 김시선과 함께 '쿠팡플레이'의 수많은 작품들 함께 정주행 해봅시다. ------------------------------------------------------------------------------------ ▶︎ 컨텐츠에 재미를 더하는 시선, 김시선입니다! ◀︎ _ 🔥 영화왕을 꿈꾼 김시선 책 : https://bit.ly/yes24si", "origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "era": "신작(25~26)", "ad_type": "협찬", "work": "가족계획 S1(S2앞두고)", "note": "쿠팡플레이 바로가기 링크"}, {"rank": 4, "id": "Jh8NRpuX2yo", "views": 2966716, "subs": 2150000, "ratio": 1.4, "date": "20261123", "dur_m": 18, "channel": "KIMSISEON", "title": "≪신세계≫ ≪마녀≫ ≪폭군≫ 그리고, 살인 기술의 만렙 '사부'에게서 키워진 킬러들이 복수에 나서, 무섭고 잔인한 조직들을 초토화시켜버리는 영화 ≪슬픈 열대≫, 액션 스토리 쩐다!", "desc": "#영화추천 #슬픈열대 #박훈정 #이신영 #박유림 #김명민 #박해수 📺 영화 ≪슬픈 열대≫ , 11월 25일 극장개봉합니다! 극장 관람을 적극 추천드립니다~~~~! ------------------------------------------------------------------------------------ ▶︎ 컨텐츠에 재미를 더하는 시선, 김시선입니다! ◀︎ _ 🔥 영화왕을 꿈꾼 김시선 책 : https://bit.ly/yes24siseon _ 🥩 김시선 영화 리뷰 블로그 : https://blog.naver.com/kimsiseon _ ✊ 김시선 강의 인스타 : https://www.instagram.com/kimsise", "origin": "국내", "cat": "개봉 신작 영화(협찬·단독)", "era": "신작(25~26)", "ad_type": "협찬", "work": "슬픈 열대", "note": "개봉 2일 전 극장관람 홍보"}, {"rank": 5, "id": "0xpLdRHGTIU", "views": 2923063, "subs": 4200000, "ratio": 0.7, "date": "20261206", "dur_m": 54, "channel": "지무비 : G Movie", "title": "\"AI가 인간을 사냥하는 2099년 미래\"라는 소재로, 공개하자마자 전 세계 시청량 1위 찍은, 역대급 대충격의 신작..", "desc": "#지무비 #드라마 #블레이드러너2099 🎬프라임 비디오 오리지널 시리즈 ≪블레이드 러너 2099≫입니다. --------------------------------------------- 📌 ≪블레이드 러너 2099≫ 이 다음 내용, 멤버십 확장판 보러 가기 → https://youtu.be/WoQ7yrAz4QU --------------------------------------------- ★★★★★★★★★★★★★★★★★★★★★ 🔆신 등급🔆 가입해주신 Lee-HongWi, 김대선님께 감사드립니다. ★★★★★★★★★★★★★★★★★★★★★ --------------------------------------------- 📌 지무비 멤버", "origin": "해외", "cat": "글로벌 OTT 드라마", "era": "신작(25~26)", "ad_type": "협찬", "work": "블레이드러너 2099", "note": "프라임 비디오 오리지널"}, {"rank": 6, "id": "1o3uoEjOntA", "views": 2841560, "subs": 1260000, "ratio": 2.3, "date": "20261209", "dur_m": 21, "channel": "About time", "title": "와.. ㅋㅋ 맞고 다니던 왕따 조카에게 특수부대식 훈련을 시켜버린 현직 네이비씰 팀장 스타로드 ㄷㄷ", "desc": "#드라마 #영화 #영화리뷰 #워리어키드 #학교폭력 #참교육 #크리스프랫 #appletv #4k 😎영화: 워리어 키드 🐱‍👤 어바웃타임 멤버십 가입 🔗 https://www.youtube.com/channel/UCxn_EHVOJnrEJBZY2p3E6Sg/join *멤버십에 가입하시면 🔥무삭제 영상🔥선공개 영상🔥결말포함 영상을 즐기실 수 있습니다. --------------------------------------------------------- 🐱‍👤 멤버십 가입 감사드립니다🐱‍👤 -인승민 -kwon09k -이민주 -seanlee4642 -쿠모쿠모 -노션영 -참새벽 -hana-n1d8d -벙거 -전창배 -스나이퍼8 -H", "origin": "해외", "cat": "힘숨캐·특수부대·전쟁 액션", "era": "신작(25~26)", "ad_type": "순수", "work": "워리어 키드(2026)", "note": "애플TV 2026 신작"}, {"rank": 7, "id": "Yx8R5dyYbMc", "views": 2776673, "subs": 2150000, "ratio": 1.3, "date": "20261116", "dur_m": 21, "channel": "KIMSISEON", "title": "사극 1위 ≪문무≫ 1~2화 몰아보기 떴따..! 연개소문 장혁이 개빡쳐서 쿠데타 일으키는데, 백제 의자왕, 신라 선덕여왕, 김유신까지 나오는 미쳐버린 드라마(김시선 편집 및 해설)", "desc": "#문무 #연개소문 #장혁 #김강우 #박성웅 #이현욱 📺 KBS 전통 사극 드라마 ≪문무≫, (토, 일) 오후 09:20 600년간 이어진 전쟁과 삼국 내부의 격변 속에서 승리를 위해 모든 것을 건 지도자들의 이야기를 그린 드라마 [KBS 2TV 대하드라마 ‘문무’] 정주행은 Wavve에서! → https://www.wavve.com/player/vod?programid=K02_T2025-0499&landing=season [KBS 2TV 대하드라마 ‘문무’] 유튜브에서 바로보기 → https://www.youtube.com/playlist?list=PLLFnLPi4N9l8 사극 1위 ≪문무≫ 1~2화 몰아보기 떴따..!", "origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "era": "신작(25~26)", "ad_type": "협찬", "work": "문무 1~2화", "note": "KBS·Wavve 공식 링크"}, {"rank": 8, "id": "RQfiZIvuG9Q", "views": 2659188, "subs": 261000, "ratio": 10.2, "date": "20261205", "dur_m": 12, "channel": "엘플릭스 [LPLIX]", "title": "간만에 찐한 한국 영화 ㄷㄷ🔥 영화 \"바람\" 1짱 지승현이 \"막장 깡패\" 메소드 연기로 캐리한, 영화표 안 아까운 수작 《청어》 최초공개", "desc": "#영화 #영화리뷰 #한국영화 단독으로 리뷰하게 된 12/9에 개봉하는 영화 '청어'입니다. 🔥예매링크🔥 https://bit.ly/494hW5y #청어 #드라마 #바람", "origin": "국내", "cat": "개봉 신작 영화(협찬·단독)", "era": "신작(25~26)", "ad_type": "협찬", "work": "청어", "note": "단독 리뷰 + 예매링크"}, {"rank": 9, "id": "4hitw6D1Uso", "views": 2224825, "subs": 8530, "ratio": 260.8, "date": "20261213", "dur_m": 19, "channel": "1MIN DRAMA", "title": "400년 뒤에 올 외계인이 지금 과학자부터 노린 이유 | 삼체 시즌1 총정리", "desc": "\"회신하지 마라. 회신하면 너희 세계를 점령하겠다.\" 외계에서 온 경고에 한 여자가 답장을 보냅니다. \"와라.\" 1966년 베이징에서 2024년 런던까지, 넷플릭스 삼체 시즌1을 시간 순서대로 정리했습니다. 시즌2를 보기 전에 인물과 사건을 한 번에 떠올려 보세요. ※ 시즌1 결말이 모두 포함되어 있습니다. 🎬 삼체 (3 Body Problem, 2024) · 넷플릭스 시리즈 원작 류츠신 소설 『삼체』 제작 데이비드 베니오프, D. B. 와이스, 알렉산더 우 출연 제스 홍, 에이사 곤살레스, 조반 아데포, 베네딕트 웡, 자인 쳉, 로절린드 차오 시즌2는 2027년 1월 14일 공개 예정입니다. #삼체 #삼체시즌2 #넷플릭스 #드라", "origin": "해외", "cat": "프랜차이즈·속편 총정리", "era": "구작연계", "ad_type": "순수", "work": "삼체 S1(S2 앞두고)", "note": "2027.01 시즌2 앞두고 총정리"}, {"rank": 10, "id": "Fefe17I9aQ4", "views": 2184790, "subs": 1200000, "ratio": 1.8, "date": "20261115", "dur_m": 30, "channel": "드림텔러 DREAM TELLER", "title": "🔥제작비 700억🔥공개와 동시에 \"아마존 1위\" 먹어버린 할리우드 \"초호화 캐스팅\" 의 웰메이드 전쟁 액션..", "desc": "#더커버넌트 #드림텔러 #movie #영화리뷰 #결말포함 #범죄영화 #film #B 오늘 전해드린 작품은 영화 [더 커버넌트] 입니다. 💬 오늘도 재미있게 보셨나요? 드림텔러는 대중문화 속에 숨은 진짜 이야기를 전합니다. 그냥 지나치기엔 아까운 장면들, 그 안의 의미를 함께 찾아볼까요? 🔍 가볍게 웃다 보면, 그 속에 담긴 노력과 디테일이 보입니다. 그걸 발견하는 일, 그게 바로 드림텔러가 하는 일이죠. 💫 텔러스클럽에서 드림텔러의 이야기를 한발 먼저 만나보세요. 🚀 멤버십 전용 선공개 콘텐츠로 누구보다 빠르게 감상할 수 있습니다. 조금 더 일찍, 조금 더 깊게 — 드림텔러의 세계로 초대합니다. 👉[멤버십 가입하기] h", "origin": "해외", "cat": "힘숨캐·특수부대·전쟁 액션", "era": "중구작(20~24)", "ad_type": "협의", "work": "더 커버넌트(2023)", "note": "해시태그 #B(저작권 협의)"}, {"rank": 11, "id": "lA-b4bF13Po", "views": 1834623, "subs": 631000, "ratio": 2.9, "date": "20261210", "dur_m": 20, "channel": "무비띵크_Movie Think", "title": "둠스데이 보기전 마지막 총정리 ≪어벤져스: 둠스데이≫ 15분 초압축 설명회 + 모든 캐릭터 & 스토리 총정리", "desc": "#어벤져스둠스데이 #어벤져스 #둠스데이 🎬 둠스데이 보기전 진짜 마지막 총정리.. ≪어벤져스: 둠스데이≫ 15분 초압축 설명회 + 모든 캐릭터 & 스토리 총정리 💥시공사 코믹스 X 무비띵크 구독자 댓글 이벤트 💥 [어벤져스: 둠스데이]의 개봉을 맞이하여 시공사 코믹스와 무비띵크가 무비띵크 구독자 분들만을 위한 이벤트를 마련했습니다 🔥 💬 무비띵크의 영상을 보고, [어벤져스: 둠스데이]의 기대감을 댓글로 작성해주세요. 추첨을 통해 총 50분께 시공사 코믹스의 마블 원작 코믹스를 드립니다! ✅ 참여 링크 https://naver.me/F3EqfGbN 🚩이벤트 경품: 닥터 둠: 북 오브 둠 + 판타스틱4 이슈: 10명 시크릿 워즈 +", "origin": "해외", "cat": "프랜차이즈·속편 총정리", "era": "신작연계", "ad_type": "협찬", "work": "어벤져스 둠스데이 15분", "note": "시공사 코믹스 콜라보 이벤트"}, {"rank": 12, "id": "0C0-EoQs4MM", "views": 1821466, "subs": 205000, "ratio": 8.9, "date": "20261122", "dur_m": 30, "channel": "무비프리즌", "title": "힘을 숨긴 채 조용히 살아가는 마동석을 건드리면 벌어지는 일 🔥범죄도시5🔥 뜨기 전에 봐야 하는 미친 참교육 영화 떴다 ㄷㄷ  [결말포함]", "desc": "#무비프리즌 #영화리뷰 #영화리뷰결말포함 #원더풀고스트 #마동석 #김영광 #참교육 #귀신 #유체이탈 #넷플릭스 #범죄도시 오늘 소개해드린 작품은 영화, '원더풀고스트' 입니다. 영상을 봐주셔서 정말 감사드리며 재밌고 편안한 시청되시길 바랍니다. 해당 영상은 저작권 협의 후 제작된 영상입니다. 비즈니스 문의 메일: minguma0602@gmail.com", "origin": "국내", "cat": "느와르·범죄·참교육 영화", "era": "구작(~19)", "ad_type": "협의", "work": "원더풀고스트(2018)", "note": "저작권 협의 + 범죄도시5 키워드 편승"}, {"rank": 13, "id": "R3bIKxofjbg", "views": 1793893, "subs": 1040000, "ratio": 1.7, "date": "20261209", "dur_m": 20, "channel": "카랑Karang", "title": "괴롭힘 당하는 찐따 조카를 위해 \"전투력 1위 특수부대\" 삼촌이 저지른 일 ㄷㄷ", "desc": "애플TV 인생 힐링 영화 [워리어 키드]를 소개합니다 #크리스프랫 #주드힐 #아바토레스 #리바이매코너히 #워리어키드 #애플티비 #카랑영화 🍎애플TV [워리어 키드] 보러가기 👉https://apple.co/4AtVSNE 🍎일주일 무료 체험 애플TV 영화 드라마 보러가기 👉https://www.apple.com/kr/apple-tv-plus/ ▷애플TV 최신리뷰 정주행 👉 https://www.youtube.com/watch?v=NrjYtYwUj-g&list=PLwt0kothbrpdXueCvBHq4RZeKe5Zb3QpU ▷카랑의 최신영화& 드라마리뷰 정주행 골라보기 👉 https://www.youtube.com/playli", "origin": "해외", "cat": "힘숨캐·특수부대·전쟁 액션", "era": "신작(25~26)", "ad_type": "협찬", "work": "워리어 키드(2026)", "note": "애플TV 공식 트래킹 링크"}, {"rank": 14, "id": "MwkXe6lbBJc", "views": 1769391, "subs": 4200000, "ratio": 0.4, "date": "20261115", "dur_m": 22, "channel": "지무비 : G Movie", "title": "와.. 선따윈 없는🔥49금 미친 수위🔥로 한국 느와르의 역사 자체를 갈아 엎어버린 대충격의 영화..", "desc": "#지무비 #영화 #사생결단 🎬영화, ≪사생결단≫입니다. --------------------------------------------- 📌 ≪사생결단≫ 이 다음 내용, 멤버십 확장판 보러 가기 → https://youtu.be/bjEIHFaJnB0 --------------------------------------------- ★★★★★★★★★★★★★★★★★★★★★ 🔆신 등급🔆 가입해주신 Lee-HongWi, 김대선님께 감사드립니다. ★★★★★★★★★★★★★★★★★★★★★ --------------------------------------------- 📌 지무비 멤버십 가입 → https://www.youtube.com/chann", "origin": "국내", "cat": "느와르·범죄·참교육 영화", "era": "구작(~19)", "ad_type": "순수", "work": "사생결단(2006)", "note": "순수 구작 한국 느와르"}, {"rank": 15, "id": "Rj0X17QGktg", "views": 1756061, "subs": 2150000, "ratio": 0.8, "date": "20261122", "dur_m": 42, "channel": "KIMSISEON", "title": "49금 부부 은밀한 ㅅ생활의 속사정, ≪굿파트너2≫ 1~2화 몰아보기 🔥 이혼 전문 변호사 \"장나라, 이혼의 신\"이 각종 빌런 남편 아내를 '이혼의 기술'로 참교육시켜버리는 띵작", "desc": "#장나라 #김혜윤 #박해진 #김시선 #드라마 #굿파트너2 #굿파트너 📺 드라마 ≪굿파트너≫ 1화~2화의 내용입니다. 채널 SBS에서 매주 (금, 토) 오후 09:50 방영됩니다. ------------------------------------------------------------------------------------ ▶︎ 컨텐츠에 재미를 더하는 시선, 김시선입니다! ◀︎ _ 🔥 영화왕을 꿈꾼 김시선 책 : https://bit.ly/yes24siseon _ 🥩 김시선 영화 리뷰 블로그 : https://blog.naver.com/kimsiseon _ ✊ 김시선 강의 인스타 : https://www.instagram.", "origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "era": "신작(25~26)", "ad_type": "협찬", "work": "굿파트너2 1~2화", "note": "SBS 방영 연계"}, {"rank": 16, "id": "9dIWsrqvU9Y", "views": 1670652, "subs": 1260000, "ratio": 1.3, "date": "20261120", "dur_m": 21, "channel": "About time", "title": "🔥제이슨 스타뎀 신작 떴다🔥하필 해상 밀실에 은퇴한 제이슨 스타뎀과 갇혀버린 인신매매 범죄 쓰레기 조직의 최후 ㄷㄷㅠ", "desc": "#드라마 #영화 #영화리뷰 #뮤티니 #제이슨스타뎀 #액션 #스릴러 😎영화: 뮤티니 \"뮤티니\"는 IPTV에서 VOD로 시청 가능하십니다!! 🐱‍👤 어바웃타임 멤버십 가입 🔗 https://www.youtube.com/channel/UCxn_EHVOJnrEJBZY2p3E6Sg/join *멤버십에 가입하시면 🔥무삭제 영상🔥선공개 영상🔥결말포함 영상을 즐기실 수 있습니다. --------------------------------------------------------- 🐱‍👤 멤버십 가입 감사드립니다🐱‍👤 -인승민 -kwon09k -이민주 -seanlee4642 -쿠모쿠모 -노션영 -참새벽 -hana-n1d8d -벙거 -전", "origin": "해외", "cat": "힘숨캐·특수부대·전쟁 액션", "era": "신작(25~26)", "ad_type": "협찬", "work": "뮤티니(2026)", "note": "IPTV VOD 출시 홍보"}, {"rank": 17, "id": "43KP7_1KnlM", "views": 1640814, "subs": 4200000, "ratio": 0.4, "date": "20261122", "dur_m": 26, "channel": "지무비 : G Movie", "title": "와.. 제작비 1600억 때려박아, 단 3일 만에 전 세계 1위 찍어버린 역대 최고의 시리즈..", "desc": "#지무비 #드라마 #터미널리스트 🎬프라임 비디오 오리지널 시리즈 ≪터미널 리스트≫입니다. --------------------------------------------- 📌 ≪터미널 리스트≫ 이 다음 내용, 멤버십 확장판 보러 가기 → https://youtu.be/1ufPN_-cwRc --------------------------------------------- ★★★★★★★★★★★★★★★★★★★★★ 🔆신 등급🔆 가입해주신 Lee-HongWi, 김대선님께 감사드립니다. ★★★★★★★★★★★★★★★★★★★★★ --------------------------------------------- 📌 지무비 멤버십 가입 → https:/", "origin": "해외", "cat": "글로벌 OTT 드라마", "era": "중구작(20~24)", "ad_type": "협찬", "work": "터미널 리스트", "note": "프라임 비디오 오리지널"}, {"rank": 18, "id": "hD4d0WNg6sg", "views": 1608241, "subs": 2570000, "ratio": 0.6, "date": "20261123", "dur_m": 11, "channel": "고몽", "title": "⟪마녀⟫⟪폭군⟫ 감독이 만든 개쩌는 힘숨캐 신작영화! [슬픈열대] 순진한 얼굴로 세계적 조직을 단신으로 정리하는 주인공ㄷㄷ", "desc": "고몽이 준비한 [ 슬픈 열대 ] 도파민 프라이데이나잇(DFN) 상영회 초대 이벤트 https://naver.me/5HyovaxR ⬅︎ ⬅︎ 응모 클릭 - 시사회 안내 - 일정: 11월 27일(금) 7시 30분 장소: 메가박스 코엑스 [ 이벤트 안내 ] 응모 기간: ~ 11/25(수) 당첨 발표: 11/26(목) 개별 MMS 발표 당첨 인원: 40명 (1인 2석, 총 80석) ※유의사항 -본 시사회는 만 19세 이상의 성인(2007년 출생자 및 그 이전 년도의 출생자)만 참여 가능하며, 당첨자 본인과 동반인 모두 만 19세 이상의 성인만 참석 가능합니다. -본 이벤트는 중복 당첨이 불가하며, 중복 당첨이 확인될 경우 당첨된 매", "origin": "국내", "cat": "개봉 신작 영화(협찬·단독)", "era": "신작(25~26)", "ad_type": "협찬", "work": "슬픈 열대", "note": "메가박스 코엑스 시사회 이벤트"}, {"rank": 19, "id": "WIyK7ozKIkc", "views": 1600245, "subs": 261000, "ratio": 6.1, "date": "20261121", "dur_m": 12, "channel": "엘플릭스 [LPLIX]", "title": "《아덴만》 이걸 영화로 만드네ㄷㄷ🔥 전세계가 놀랐던 한국 UDT \"여명 작전\"부터, 800억 넷플릭스 드라마 \"천천히 강렬하게\" 그리고 마블 \"둠스데이\" 역대급 소식까지", "desc": "#영화 #드라마 #아덴만 00:00 인트로 00:15 WICKER (위커) 02:55 어벤져스: 둠스데이 (어벤져스:엔드게임 앙코르 장면) 05:37 눈 내리는 여름, 너에게 07:49 천천히 강렬하게 10:16 아덴만 #엘플릭스 #넷플릭스 #영화리뷰 영상이 너무 재밌어서 어쩔줄 모를 때 클릭 https://www.youtube.com/channel/UC6GOiYQCor5ki4IHDfFg-ug/join", "origin": "국내", "cat": "프랜차이즈·라인업·속편", "era": "신작연계", "ad_type": "순수", "work": "아덴만+천천히+둠스데이", "note": "신작 개봉/OTT 라인업 요약"}, {"rank": 20, "id": "vlOApw0jgag", "views": 1585437, "subs": 1040000, "ratio": 1.5, "date": "20261127", "dur_m": 61, "channel": "카랑Karang", "title": "법이 침묵한 사각지대에서 범죄자들을 \"인정사정 없이 처단하는\" 남자🔥(고몰입 스릴러 1시간 몰아보기)", "desc": "미래를 미리 알고 범죄자를 잡는 신개념 수사물 [스케치 1~6화] 몰아보기 #정지훈 #이동건 #이선빈 #유다인 #정진영 #카랑드라마 #jtbc드라마 #드라마몰아보기 💾JTBC 콜라보 기념! [스케치] 몰아보기 이용권💾 방금 시청한 JTBC 드라마를 몰아보고 싶다면 30일 한정 구매할 수 있는 [스케치] 몰아보기 이용권 받으러 가기https://jtbc.co.kr/pay/discount ▷JTBC 시청률 최강 레전드 드라마 몰아보기 👉 https://www.youtube.com/watch?v=bZoyUPlBgig&list=PLwt0kothbrpetNV05rEZYh8MPa9ggpk-q ▷ 인기최고 시간순삭! 드라마 몰아보기 👉 ht", "origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "era": "구작(~19)", "ad_type": "협찬", "work": "스케치(1~6화)", "note": "JTBC 공식 콜라보 이용권"}, {"rank": 21, "id": "Z4NZakWzc6M", "views": 1559391, "subs": 25300, "ratio": 61.6, "date": "20261120", "dur_m": 56, "channel": "손노무비", "title": "현직 경찰관들이 선정한 🔥최고의 경찰 영화 1위 [영화리뷰 결말포함]", "desc": "#영화리뷰 결말포함 #영화추천 #영화 결말포함 리얼한 형사들의 이야기! 🎬 원작 영화 「와일드 카드(Wild Card), 2003」 감상하기 Netflix https://www3.stage.netflix.com/kr/title/80230538 U+tv모바일 https://utvmobile.lguplus.co.kr/detail/A40SW/M01131DA31PPV00 WATCHA https://watcha.com/ko/contents/moW4vgd?utm_campaign=metadata&utm_source= ※ OTT 서비스 제공 및 대여·구매 여부는 국가 및 시기에 따라 변경될 수 있습니다. ━━━━━━━━━━━━━━━━━", "origin": "국내", "cat": "느와르·범죄·참교육 영화", "era": "구작(~19)", "ad_type": "순수", "work": "와일드 카드(2003)", "note": "순수 한국 구작 형사물"}, {"rank": 22, "id": "Vy_z65hFJv4", "views": 1496305, "subs": 9480, "ratio": 157.8, "date": "20261205", "dur_m": 31, "channel": "썬무비", "title": "10년 전 조현을 살린 그 남자🔥알고보니 정체를 숨긴 또 하나의 괴물?… 쿠키 영상까지 몰아보기 《마녀2》", "desc": "🔥 피바다가 된 비밀 연구소에서 한 소녀가 혼자 걸어 나왔습니다. 말 한마디 못 하는 이 소녀를 시골 남매가 거둬 주는데요. 그런데 소녀를 노리는 자들이 하나둘 제주로 모여듭니다. 땅을 노린 조폭, 소녀를 지우려는 본사 요원들, 그리고 초능력자 4인방까지. 이 소녀, 대체 정체가 뭘까요? '신세계'·'마녀' 박훈정 감독의 SF 액션 〈마녀 Part2. The Other One〉 (2022) 개봉 첫날 박스오피스 1위, 11일 만에 200만 관객 돌파 📌 챕터 0:00 마녀가 마녀를 쫓는다 0:48 실험실 대학살, 혼자 살아남은 소녀 1:53 도로 위 조폭 승합차, 첫 능력 4:11 조현과 톰, 그리고 경희네 목장 6:47 백총괄이 밝", "origin": "국내", "cat": "느와르·범죄·참교육 영화", "era": "중구작(20~24)", "ad_type": "순수", "work": "마녀2(2022)", "note": "마녀3 기대감 편승 구작"}, {"rank": 23, "id": "Wub0gi_-q9Q", "views": 1480985, "subs": 302000, "ratio": 4.9, "date": "20261201", "dur_m": 34, "channel": "무드킹", "title": "생각만 해도 가슴이 벅차오르는.. 널리 알려져야 할 숨은 명작 [결말포함]", "desc": "#더웨이 더 웨이 (The Way, 2010) 감독: 에밀리오 에스테베즈 출연: 마틴 쉰, 에밀리오 에스테베즈, 제임스 네스빗, 데보라 카라 웅거, 요릭 판바헤닝언 수상 및 후보 내역 2011 포트 휴에넴 국제 영화제 (장편 부문 최우수 작품상 수상) 제66회 스페인 영화 작가 협회상 (CEC 어워즈) (최우수 각색상 후보: 에밀리오 에스테베즈) 제13회 ALMA 어워즈 (최우수 영화 부문 후보) 제13회 ALMA 어워즈 (영화 부문 최우수 남우주연상 후보: 마틴 쉰) 제13회 ALMA 어워즈 (영화 부문 최우수 남우조연상 후보: 에밀리오 에스테베즈) 제20회 무비가이드 어워즈 (성인 관객을 위한 최우수 영화상 후보) 제20회 무", "origin": "해외", "cat": "생존·감동실화·여운 명작", "era": "구작(~19)", "ad_type": "순수", "work": "더 웨이(2010)", "note": "국내 기검증 감동명작 재수확"}, {"rank": 24, "id": "nN6ruRLEVUs", "views": 1461670, "subs": 3680, "ratio": 397.2, "date": "20261128", "dur_m": 36, "channel": "심심한편", "title": "2만 명이 갇힌 섬에 인간이 만든 최악의 괴물이 풀려나면 벌어지는 일 ㄷㄷ  [영화리뷰/결말포함]", "desc": "#영화리뷰 #결말포함 #영화리뷰결말포함 #영화추천 #sf영화 #공룡 #크리스프랫 #브라이스달라스하워드 #쥬라기월드 🎬 제목: 쥬라기 월드(Jurrasic World, 2015) 🍿 영화 전체는 쿠팡플레이(Coupang Play), 웨이브(Wavve), 왓챠(WATHCA)에서 감상하실 수 있습니다. 🦖 쥬라기 월드2 : 폴른킹덤 바로 보러가기 https://youtu.be/SMBqgwOvhD0 🦖 쥬라기 월드3 : 도미니언 바로 보러가기 https://youtu.be/W___K9BeDdw ❗️본 콘텐츠는 직접 작성한 대본을 기반으로 제작된 영화 리뷰 영상으로, 작품에 대한 설명 및 개인적인 견해가 포함되어 있습니다.", "origin": "해외", "cat": "SF·괴수·반전 스릴러", "era": "구작(~19)", "ad_type": "순수", "work": "쥬라기 월드(2015)", "note": "인기 블록버스터 구작 재수확"}, {"rank": 25, "id": "5TvaTPPwoQE", "views": 1414693, "subs": 2150000, "ratio": 0.7, "date": "20261209", "dur_m": 21, "channel": "KIMSISEON", "title": "글로벌 1위 사극 드라마 떴따..! ≪신의 구슬≫ 1~2화 몰아보기, 몽골과의 대전쟁으로 섬으로 도망간 고려 황제 그리고 신성한 성물을 찾아나선 반지원정대 뺨치는 호송대", "desc": "#김시선 #영화 #드라마 #안보현 #수현 #이성민 #하윤경 #윤균상 📺 드라마 ≪신의 구슬≫ 1화~2화의 내용입니다. 채널 JTBC에서 매주 (토) 오후 10:40, (일) 오후 10:30 방영됩니다. ------------------------------------------------------------------------------------ ▶︎ 컨텐츠에 재미를 더하는 시선, 김시선입니다! ◀︎ _ 🔥 영화왕을 꿈꾼 김시선 책 : https://bit.ly/yes24siseon _ 🥩 김시선 영화 리뷰 블로그 : https://blog.naver.com/kimsiseon _ ✊ 김시선 강의 인스타 : https://ww", "origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "era": "신작(25~26)", "ad_type": "협찬", "work": "신의 구슬 1~2화", "note": "JTBC 방영 연계"}, {"rank": 26, "id": "lmklJ-K_Ouw", "views": 1379215, "subs": 665000, "ratio": 2.1, "date": "20261215", "dur_m": 38, "channel": "movie trip 무비트립", "title": "절름발이라 개무시당한 남자가 ≪삼합회≫ 보스가 되면 벌어지는 일🔥 간지 대폭발 누아르 \"1위\"", "desc": "#무비트립 #영화 #추룡 #견자단 #유덕화 #영화리뷰 #영화리뷰결말포함 #결말포함 #B 구독자 여러분, 안녕하십니까? (❁´◡`❁) 오늘도 저희 무비트립에 탑승해주셔서 대단히 고맙습니다. 오늘 소개해드린 영상은 [추룡] 이었는데요. 편안한 감상되시길 바라며, 영상이 끝날 때까지 자리에서 이탈하지 마시고, 좋아요❤와 구독 버튼❤은 영상 하단에 비치되어 있으니 많은 이용 부탁드립니다. 저희 무비트립은 앞으로도 여러분께 정성을 다하겠습니다. 고맙습니다. (´▽`ʃ♡ƪ)❤ 📌 무비트립 멤버십 가입 → @movietrip_official *멤버십에 가입하시면 회원 전용🔥선공개🔥 영상을 즐기실 수 있습니다. 본 영상은 저작권 협의 하에 만", "origin": "해외", "cat": "힘숨캐·특수부대·전쟁 액션", "era": "구작(~19)", "ad_type": "협의", "work": "추룡(2017)", "note": "#B 저작권 협의 + 국내 254만 기검증작"}, {"rank": 27, "id": "FTVRbZWvs5M", "views": 1351102, "subs": 11900, "ratio": 113.5, "date": "20261122", "dur_m": 19, "channel": "극장매점", "title": "🔥알래스카 오지에 추락한 특수부대원🔥살아남은 건 남자와 군견 한 마리뿐이었습니다..ㄷㄷ [영화리뷰/결말포함]", "desc": "전직 특수부대원과 전쟁에서 다리를 잃은 군견 전쟁으로 상처를 겪은 이 세상에 유일한 친구였던 둘은 치유의 여행에서 뜻밖의 사고를 겪고... 이 영화 정말 감동이에요.. 울었습니다 ㅠㅠㅠㅠ 반려견 키우시는 분들도 꼭 보고 오늘 한번 더 안아주세요 !! 📌 콘텐츠 안내 본 영상은 영화 리뷰·해설 콘텐츠입니다. 영화의 내용을 단순 재게시하는 것이 아닌, 리뷰를 위해 스토리를 재구성하고 해설·내레이션·편집 등의 요소를 추가하여 제작하였습니다. 본 콘텐츠의 내레이션에는 AI 음성 기술이 사용되었습니다. 본 영상은 YouTube 커뮤니티 가이드라인 및 관련 콘텐츠 정책을 고려하여 제작되었으며, 시청자에게 영화에 대한 리뷰와 해설을 제공", "origin": "해외", "cat": "생존·감동실화·여운 명작", "era": "신작(25~26)", "ad_type": "순수", "work": "하트 오브 더 비스트(2026)", "note": "해외 11/6 리캡 후 16일 만에 선점"}, {"rank": 28, "id": "Y3tldGd5H3E", "views": 1335236, "subs": 3460, "ratio": 385.9, "date": "20261130", "dur_m": 20, "channel": "토리시네마", "title": "휴대폰도 신호도 없는 알래스카 오지에 추락한 남자와 늙은 군견에게 벌어지는 일 [영화리뷰/결말포함]", "desc": "은퇴한 특수부대원 제임스와 다리 하나를 잃은 군견 오딘. 둘만의 알래스카 캠핑은 경비행기 추락으로 끝나 버립니다. 가장 가까운 도로까지 93km, 그 길엔 회색곰과 늑대 무리가 기다리고 있었죠. 생존 스릴러 영화 리뷰입니다. (결말 포함) ⚠️ 결말 포함 리뷰입니다. 스포일러가 부담스러우신 분은 주의해 주세요. [줄거리 요약] 비행 중 심장마비로 호수에 추락한 제임스는 살아남은 오딘과 함께 도로를 향해 걷기 시작합니다. 회색곰과의 조우, 협곡 급류 추락, 밤의 늑대 습격, 그리고 끝없는 늪까지. 주인과 군견이 끝까지 서로를 지켜 낸 마지막 여정은 (영상에서 확인하세요) 출연: 브래드 피트, 제이케이 시몬스, 애나 램 | 연출: 데이", "origin": "해외", "cat": "생존·감동실화·여운 명작", "era": "신작(25~26)", "ad_type": "순수", "work": "하트 오브 더 비스트(2026)", "note": "극장매점 135만 직후 8일 만에 추격"}, {"rank": 29, "id": "2RPYx_qrBeg", "views": 1187825, "subs": 2150000, "ratio": 0.6, "date": "20261129", "dur_m": 37, "channel": "KIMSISEON", "title": "필라테스 선생님과 바람난 유명 유튜버 남편, ≪굿파트너2≫ 3~4화 몰아보기 🔥 이혼 전문 변호사 \"장나라, 이혼의 신\"이 빌런 남편 아내를 '이혼의 기술'로 참교육시키는 띵작", "desc": "#장나라 #김혜윤 #박해진 #김시선 #드라마 #굿파트너2 #굿파트너 📺 드라마 ≪굿파트너≫ 3화~4화의 내용입니다. 채널 SBS에서 매주 (금, 토) 오후 09:50 방영됩니다. ------------------------------------------------------------------------------------ ▶︎ 컨텐츠에 재미를 더하는 시선, 김시선입니다! ◀︎ _ 🔥 영화왕을 꿈꾼 김시선 책 : https://bit.ly/yes24siseon _ 🥩 김시선 영화 리뷰 블로그 : https://blog.naver.com/kimsiseon _ ✊ 김시선 강의 인스타 : https://www.instagram.", "origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "era": "신작(25~26)", "ad_type": "협찬", "work": "굿파트너2 3~4화", "note": "SBS 방영 연계"}, {"rank": 30, "id": "MuY7EzL_khY", "views": 1171452, "subs": 273000, "ratio": 4.3, "date": "20261121", "dur_m": 19, "channel": "U무비", "title": "🔥와...2026년 11월 신작 드디어 떴다..!!🔥제이슨 스타뎀 주연 공개하자마자 \"1위\" 누명 쓴 특수 요원이 바다 위에서 범죄 조직 \"참교육\" 하는 SSS급 액션 신작 영화", "desc": "#영화리뷰 #개봉영화 #신작영화 #액션영화 #제이슨스타뎀 #특수부대 #뮤티니 #스릴러영화 오늘 소개해 드릴 작품은 \"뮤티니\"입니다. 📌 (뮤티니) IPTV(KT GENIE TV, SK BTV, LG U+TV)에서 바로 보실 수 있습니다. U+모바일tv에서 바로보기 https://utvmobile.lguplus.co.kr/detail/A3003/M0126BB058PPV00 구독과 좋아요 그리고 알림 설정은 영상을 제작하는데 엄청난 힘이 됩니다!! 비즈니스 관련 -umovie20211@gmail.com U무비 맴버십 가입 링크 🔗 https://www.youtube.com/channel/UCt2jWCd-eVVfTn-sCw6gm", "origin": "해외", "cat": "힘숨캐·특수부대·전쟁 액션", "era": "신작(25~26)", "ad_type": "협찬", "work": "뮤티니(2026)", "note": "IPTV(KT·SK·LG) 공식 링크"}, {"rank": 31, "id": "dkfOET7Cr5g", "views": 1138646, "subs": 4200000, "ratio": 0.3, "date": "20261215", "dur_m": 20, "channel": "지무비 : G Movie", "title": "제작비 800억에, 노희경 작가가 무려 4년을 갈아만든, 노희경 첫 \"19금\" 드라마.. 단언컨대 넷플릭스 역대 최고작.. ≪천천히 강렬하게≫ 시즌1-시즌2 최초 선공개", "desc": "#지무비 #드라마 #천천히강렬하게 🎬넷플릭스 오리지널 드라마 ≪천천히 강렬하게≫ 파트 1~2의 내용입니다. 현재 넷플릭스에서 감상하실 수 있습니다. --------------------------------------------- ★★★★★★★★★★★★★★★★★★★★★ 🔆신 등급🔆 가입해주신 우재, Lee-HongWi, 김대선님께 감사드립니다. ★★★★★★★★★★★★★★★★★★★★★ --------------------------------------------- 📌 지무비 멤버십 가입 → https://www.youtube.com/channel/UCaHGOzOyeYzLQeKsVkfLEGA/join *멤버십에 가입하시면 일부 영상들의🔥", "origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "era": "신작(25~26)", "ad_type": "협찬", "work": "천천히 강렬하게", "note": "넷플릭스 오리지널 선공개"}, {"rank": 32, "id": "VnVCb8X41_g", "views": 1119257, "subs": 665000, "ratio": 1.7, "date": "20261122", "dur_m": 28, "channel": "movie trip 무비트립", "title": "출소 후 조용히 살려했던 전투력 1위 \"인간병기\"를 건드려버린 인간 쓰레기들의 최후", "desc": "#무비트립 #영화 #크리미널 #라이언레이놀즈 #영화리뷰 #영화리뷰결말포함 #결말포함 #B 구독자 여러분, 안녕하십니까? (❁´◡`❁) 오늘도 저희 무비트립에 탑승해주셔서 대단히 고맙습니다. 편안한 감상되시길 바라며, 영상이 끝날 때까지 자리에서 이탈하지 마시고, 좋아요❤와 구독 버튼❤은 영상 하단에 비치되어 있으니 많은 이용 부탁드립니다. 저희 무비트립은 앞으로도 여러분께 정성을 다하겠습니다. 고맙습니다. (´▽`ʃ♡ƪ)❤ 📌 무비트립 멤버십 가입 → @movietrip_official *멤버십에 가입하시면 회원 전용🔥선공개🔥 영상을 즐기실 수 있습니다. 본 영상은 저작권 협의 하에 만들어졌습니다. The movie clips", "origin": "해외", "cat": "힘숨캐·특수부대·전쟁 액션", "era": "구작(~19)", "ad_type": "협의", "work": "크리미널(2016)", "note": "#B 저작권 협의"}, {"rank": 33, "id": "2n0hBRXNmbI", "views": 1090205, "subs": 378000, "ratio": 2.9, "date": "20261119", "dur_m": 20, "channel": "OTT : K-drama Review", "title": "범죄도시 시리즈 말고, 마동석이 직접 캐스팅한 블랙 코미디 영화가 있었다고..?ㅋㅋㅋㅋ≪백수아파트≫", "desc": "🎥영화≪백수아파트≫입니다. ---- 📌≪백수아파트≫ 보러 가기 🔗https://www.youtube.com/watch?v=tlHYurHNw-g ---- 📌오티티 구독하기 🔗https://www.youtube.com/@%EC%98%A4%ED%8B%B0%ED%8B%B0?sub_confirmation=1 ---- 📌오티티 멤버쉽 가입 🔗https://www.youtube.com/channel/UCA7TUSbnsi0CiWSmfuGShww/join 📌오티티 인스타 🔗http://www.instagram.com/o__tt__ 📌오티티 틱톡 🔗https://www.tiktok.com/@o__tt__ ---- 📌저작권 허가를 받아 제작한 영상입니다.", "origin": "국내", "cat": "코미디·멜로·드라마 영화", "era": "신작(25~26)", "ad_type": "협의", "work": "백수아파트(2025)", "note": "저작권 허가 + 유튜브영화 링크"}, {"rank": 34, "id": "TSp3lu2GKDI", "views": 1078124, "subs": 201000, "ratio": 5.4, "date": "20261119", "dur_m": 23, "channel": "다크무비", "title": "와..25년째 🔥네이버 평점 9.01🔥 삼류 깡패 영화인 줄 알았는데 인생 띵작이었습니다..", "desc": "#영화리뷰 #최민식 #한국영화 영화제목 - 파이란 *저작권 허가를 받은 영상입니다 비즈니스 문의 - forgivehejo5@gmail.com 다크무비 맴버십 가입 링크 https://www.youtube.com/channel/UCSwU42yCCYiZgc_hs129Qfw/join 🎉멤버십 가입 감사드립니다🎉", "origin": "국내", "cat": "느와르·범죄·참교육 영화", "era": "구작(~19)", "ad_type": "협의", "work": "파이란(2001)", "note": "저작권 허가 한국 구작 명작"}, {"rank": 35, "id": "RH7cPxRrwEI", "views": 1070587, "subs": 3460, "ratio": 309.4, "date": "20261124", "dur_m": 29, "channel": "토리시네마", "title": "20년 만에 거지가 되어 돌아온 왕이 활을 들자 벌어진 일 ㄷㄷ [영화리뷰/결말포함]", "desc": "트로이 전쟁을 끝낸 그리스 최고의 지략가가 고향으로 배를 띄웁니다. 그런데 그 귀향길은 외눈 거인, 마녀, 저승, 괴물의 바다를 지나 20년이 걸렸습니다. 그사이 고향 궁전은 아내를 노리는 구혼자들이 차지했죠. 결말 포함 리뷰입니다. ⚠️ 결말 포함 리뷰입니다. 스포일러가 부담스러우신 분은 주의해 주세요. [줄거리] 목마로 트로이를 무너뜨린 왕은 귀향길에 바다의 신 포세이돈의 아들을 건드리고, 그날부터 바다는 그를 집으로 보내 주지 않습니다. 아버지를 찾아 나선 아들은 구혼자들이 보낸 자객의 표적이 되고, 왕비는 남편의 활을 건 마지막 시험을 선언하죠. 20년 만에 거지 차림으로 돌아온 왕은 아내와 아들, 그리고 집을 되찾을 수 있을", "origin": "해외", "cat": "생존·감동실화·여운 명작", "era": "중구작(20~24)", "ad_type": "순수", "work": "더 리턴/오디세우스(2024)", "note": "리뷰엉이 260만 기검증작 재수확"}, {"rank": 36, "id": "fsso1beG5Xw", "views": 1069270, "subs": 114000, "ratio": 9.4, "date": "20261117", "dur_m": 46, "channel": "리뷰 한사발", "title": "매주 최고 시청률을 경신하더니 결국 넷플릭스 \"전 세계 TOP10\"까지 찍어버린 한국 드라마", "desc": "#드라마 #시지프스 #다시보기 #조승우 ▶JTBC 드라마 [시지프스 : the myth] 1-6회 리뷰입니다. ▶전체 영상은 공식 채널에서 다시 볼 수 있습니다. 🍜[시지프스 : the myth] 한사발 드링킹 https://tv.jtbc.co.kr/replay/pr10011273/pm10061750 🍜[JTBC] 옛드 한사발 드링킹 https://jtbc.co.kr/pay/discount", "origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "era": "중구작(20~24)", "ad_type": "협찬", "work": "시지프스(1~6회)", "note": "JTBC 공식 콜라보 이용권"}, {"rank": 37, "id": "kssBkmOYT3Y", "views": 1068634, "subs": 148000, "ratio": 7.2, "date": "20261209", "dur_m": 20, "channel": "무비아저씨", "title": "와...최근 본 영화 중 압도적 \"1위\"입니다..!🔥톰 행크스 주연 지구 멸망 후 인류가 99.9% 사라지면 벌어지는 일..ㄷㄷ", "desc": "#영화리뷰 #애플티비 #애플tv #전쟁영화 #액션영화 #스릴러영화 #핀치 #sf영화 #톰행크스 오늘 소개해 드릴 작품은 \"핀치\"입니다 오늘 소개해드릴 영화는 애플TV 영화 \"핀치\"입니다 애플TV에서만 시청할 수 있습니다. 구독과 좋아요 그리고 알림 설정은 영상을 제작하는데 엄청난 힘이 됩니다!! -저작권 허가를 받은 무료 홍보 영상입니다", "origin": "해외", "cat": "생존·감동실화·여운 명작", "era": "중구작(20~24)", "ad_type": "협의", "work": "핀치(2021)", "note": "저작권 허가 무료홍보 + 국내 2천만 기검증"}, {"rank": 38, "id": "bUU2Bd44Yv4", "views": 1065982, "subs": 41200, "ratio": 25.9, "date": "20261125", "dur_m": 27, "channel": "시네(CINE) 압축기", "title": "[결말포함] 제작비 900억 쏟아부은 맷 데이먼의 미친 상상력..ㄷㄷ 몸을 12cm로 축소하고 들어간 부자들의 낙원에서 마주한 끔찍한 현실 🔥 역대급 SF명작!! [영화리뷰]", "desc": "#영화리뷰 #결말포함 #영화추천 #SF영화 #맷데이먼 #시간순삭영화 📌 영화 제목은 영상 상단 왼쪽 또는 아웃트로에서 확인가능합니다 📌 ⚖️ 법적 면책 고지 (Disclaimer) 본 영상은 저작권법 제28조(공표된 저작물의 인용) 및 미국 저작권법 'Fair Use' 원칙에 따라, 영화의 특정 장면을 인용하여 인종 차별 문제와 법적 권리에 대한 교육적 비평 및 정보를 제공하기 위해 제작되었습니다. 본 채널은 원저작물의 가치를 훼손하지 않으며, 영화 전체를 대체할 목적으로 사용하지 않습니다. 원작자 및 저작권자의 요청이 있을 경우 즉시 삭제 조치하겠습니다. 영상 속 상황은 픽션이며, 실제 법적 대응은 전문가의 자문을 구하시기 바랍니다", "origin": "해외", "cat": "SF·괴수·반전 스릴러", "era": "구작(~19)", "ad_type": "순수", "work": "다운사이징(2017)", "note": "국내 823만 기검증 구작 재수확"}, {"rank": 39, "id": "7_FvlxdtYDA", "views": 1033466, "subs": 302000, "ratio": 3.4, "date": "20261211", "dur_m": 35, "channel": "무드킹", "title": "설원에서 불타는 사막까지.. 지독한 여운을 남기는 처절한 생존 스릴러 [결말포함]", "desc": "#세러핌폴스 세러핌 폴스 (Seraphim Falls, 2006) 감독: 데이비드 본 앵큰 출연: 피어스 브로스넌, 리암 니슨, 안젤리카 휴스턴, 웨스 스투디, 마이클 윈콧, 에드 로터, 케빈 J. 오코너, 존 로빈슨, 잰더 버클리, 톰 누넌 수상 및 후보 내역 제17회 고섬 어워즈 (신인감독상 후보 - 데이비드 본앵큰) 제8회 토러스 월드 스턴트 어워즈 (최우수 특수 스턴트상 수상 - 마크 반셀로, 크레이그 호스킹) 비즈니스 문의: joohnin23@gmail.com 채널에 가입해 주시면 영상 제작에 큰 도움이 됩니다!! 감사합니다🙏🏻💕💕 https://www.youtube.com/channel/UCzAwNywSkY0ycIqZ", "origin": "해외", "cat": "생존·감동실화·여운 명작", "era": "구작(~19)", "ad_type": "순수", "work": "세러핌 폴스(2006)", "note": "해외 61만·국내 74만 기검증"}, {"rank": 40, "id": "7dpp7zD78pI", "views": 1031662, "subs": 148000, "ratio": 7.0, "date": "20261124", "dur_m": 33, "channel": "무비아저씨", "title": "와...진짜 꼭 봐야 합니다...!!🔥평점 \"9.3\" 찍어버린 장동휘X윤정희 주연 소설을 원작으로 \"대종상 영화제\"까지 수상한 한국인이라면 꼭 봐야 할 레전드 명작ㄷㄷ", "desc": "#영화리뷰 #한국영화 #명작영화 #고전영화 #옛날영화 #전쟁영화 #만무방 #김형일 #장동휘 #윤정희 오늘 소개해 드릴 작품은 \"만무방\"입니다 티빙 바로보기 https://www.tving.com/contents/M000379045?utm_source=Naver&utm_medium=Organic&utm_campaign=SERP 웨이브 바로보기 https://www.wavve.com/player/movie?movieid=MV_C901_SG0000195258&autoplay=y 왓챠 보러가기 https://watcha.com/ko/contents/mOonJvW?utm_campaign=metadata&utm_source=naver&u", "origin": "국내", "cat": "코미디·멜로·드라마 영화", "era": "구작(~19)", "ad_type": "협의", "work": "만무방(1994)", "note": "나인플래너스 제휴 구작 명작"}, {"rank": 41, "id": "p92h5mQj28s", "views": 1025072, "subs": 631000, "ratio": 1.6, "date": "20261215", "dur_m": 9, "channel": "무비띵크_Movie Think", "title": "빠르게 보고 왔습니다. ≪어벤져스: 둠스데이≫ 노스포일러 리뷰", "desc": "#어벤져스둠스데이 #어벤져스 #둠스데이 #마블 🎬 빠르게 보고 왔습니다. ≪어벤져스: 둠스데이≫ 노스포일러 리뷰 00:00 보고 왔습니다. 01:27 전 세계 최초 & 러닝 타임 01:58 템포 02:27 그냥 보면 안됨? 03:16 이 두 개만 봐라 03:43 전체적인 톤 04:42 액션 05:21 사운드트랙 05:58 산만하진 않나? 06:34 어디서 볼까요? 08:19 쿠키 영상 08:52 스포 리뷰에서 봅시다 09:20 아웃트로 ✅ 비즈니스 문의 hongzuna@naver.com", "origin": "해외", "cat": "프랜차이즈·속편 총정리", "era": "신작연계", "ad_type": "순수", "work": "어벤져스 둠스데이 노스포", "note": "개봉 직후 노스포 리뷰"}, {"rank": 42, "id": "-T5p1JU1gFw", "views": 1014974, "subs": 225000, "ratio": 4.5, "date": "20261127", "dur_m": 35, "channel": "Peacock KingTV", "title": "드디어 공개된 아마존 아포칼립스 후속작의 미친 스케일 【영화리뷰/결말포함】", "desc": "*Apocalipsis Z, 2026* 해당 영상은 아마존 프라임 비디오의 \"아포칼립스Z : 새로운 세계\"의 내용입니다. 🔥아마존 프라임 비디오에서《Apocalipsis Z, 2026》보러가기 👉https://www.primevideo.com/-/ko/detail/0NBVXAJ6EQW7OTHPOIWASZ9313 *시청해주셔서 감사합니다 *구독&좋아요&추천은 제게 큰 힘이 됩니다 *저작권 협의가 완료된 영상입니다 *비즈니스 문의 : hamattv2019@gmail.com #좀비영화 #몰아보기 #아포칼립스Z #아마존프라임비디오", "origin": "해외", "cat": "SF·괴수·반전 스릴러", "era": "신작(25~26)", "ad_type": "협의", "work": "아포칼립스Z 2(2026)", "note": "아마존 프라임 저작권 협의"}, {"rank": 43, "id": "garpBnn-44A", "views": 1007321, "subs": 16600, "ratio": 60.7, "date": "20261126", "dur_m": 20, "channel": "늑대무비", "title": "와...하필이면 출소 후 조용히 살아가려던 \"세계최고 킬러\"를 건드려버린 범죄조직의 역대급 통쾌한 최후...ㄷㄷ [영화리뷰/결말포함]《2026년 최신 액션영화》", "desc": "#영화리뷰 #결말포함 #액션영화", "origin": "해외", "cat": "힘숨캐·특수부대·전쟁 액션", "era": "신작(25~26)", "ad_type": "순수", "work": "2026 최신 킬러 액션", "note": "은퇴 킬러 단일 공식 채널"}, {"rank": 44, "id": "qf_yiE1Vy7w", "views": 977272, "subs": 286000, "ratio": 3.4, "date": "20261121", "dur_m": 48, "channel": "리뷰 봐야지", "title": "얼마나 재밌길래? 넷플 공개 직후 역주행 \"1위\" 찍어버린 레전드 병맛 코미디ㅋㅋ", "desc": "#드라마 #몰아보기 #멜로가체질 #천우희 ✔JTBC 드라마 '멜로가 체질' 1-6회 리뷰입니다. ✔드라마 정주행 : https://jtbc.co.kr/pay/discount ✔해당 콘텐트는 모든 권리가 해결되었습니다.", "origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "era": "구작(~19)", "ad_type": "협찬", "work": "멜로가 체질(1~6회)", "note": "JTBC 공식 콜라보 이용권"}, {"rank": 45, "id": "Qpk07SzywfM", "views": 968008, "subs": 1200000, "ratio": 0.8, "date": "20261205", "dur_m": 48, "channel": "드림텔러 DREAM TELLER", "title": "🔥넷플릭스 화제성 1위🔥\"신세계+타짜\"를 섞었다고 난리난 \"웰메이드 느와르\".. 복수를 위해 교도소에 들어간 상위 0.1% 엘리트의 처절한 참교육ㅎㄷㄷ", "desc": "#인사이더 #드림텔러 #jtbc #드라마리뷰 #드라마몰아보기 #강하늘 오늘 전해드린 작품은 JTBC 드라마 [인사이더] 1~6화 내용입니다. 💾JTBC 콜라보 기념! [인사이더] 몰아보기 이용권💾 방금 시청한 JTBC 드라마를 몰아보고 싶다면 30일 한정 구매할 수 있는 [인사이더] 몰아보기 이용권 받으러 가기 https://jtbc.co.kr/pay/discount 💬 오늘도 재미있게 보셨나요? 드림텔러는 대중문화 속에 숨은 진짜 이야기를 전합니다. 그냥 지나치기엔 아까운 장면들, 그 안의 의미를 함께 찾아볼까요? 🔍 가볍게 웃다 보면, 그 속에 담긴 노력과 디테일이 보입니다. 그걸 발견하는 일, 그게 바로 드림텔러가", "origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "era": "중구작(20~24)", "ad_type": "협찬", "work": "인사이더(1~6화)", "note": "JTBC 공식 콜라보 이용권"}, {"rank": 46, "id": "QDsc_B9zf2w", "views": 965149, "subs": 4890, "ratio": 197.4, "date": "20261207", "dur_m": 37, "channel": "컷한조각", "title": "마녀3 전,🔥 연구소를 피바다로 만든 소녀부터 '마녀사냥 최종보스' 까지…《마녀 1+2》결말까지 몰아보기", "desc": "영화 《마녀》 1편과 《마녀 2》 결말포함 몰아보기 리뷰예요. 마녀3 나오기 전에 1편·2편 줄거리와 결말 해석, 쿠키 영상까지 40분에 한 번에 정리했어요. 연구소를 피바다로 만들고 사라진 소녀 구자윤(김다미), 10년 뒤 또 다른 연구소 '아크'에서 깨어난 완전체 소녀(신시아), 그리고 마녀들을 쫓는 아크의 관리자 장(이종석)까지 1편 《마녀》(2018)의 핵심 줄거리를 원작 대사 위주로 10분 안에 요약하고, 2편 《마녀 Part2. The Other One》(2022)의 결말과 쿠키 영상 해석, 마녀3로 이어질 떡밥과 비하인드까지 담았어요. 1편을 안 보셨어도 처음부터 이해되게 만들었어요. ✔ 이런 분께 추천해요 -", "origin": "국내", "cat": "프랜차이즈·라인업·속편", "era": "중구작(20~24)", "ad_type": "순수", "work": "마녀 1+2 총정리", "note": "마녀3 전 1+2 합본 정리"}, {"rank": 47, "id": "l4LA8DQy614", "views": 946305, "subs": 81400, "ratio": 11.6, "date": "20261208", "dur_m": 29, "channel": "무비101", "title": "와... 최근 본 코미디 영화 중 \"1위\"입니다..ㅋㅋ \"월드컵 4강 신화\"에 북한군이 남한군과 몰래 \"내통\"하기 시작하면 벌어지는 일ㅋㅋㅋ", "desc": "#영화리뷰 #코미디 #코미디영화 #월드컵 #2002월드컵 #이성재 #강성진 #정경호 #유태웅 #지대한 #북한 #북한영화 오늘 소개해드릴 영화는 [꿈은 이루어진다] 입니다. 형님들 무비101 채널 키워주십시오 구독과 좋아요 알림 설정까지!! 본 영화의 저작권 협의 후 제작된 영상입니다. - [티빙] 보러가기 https://www.tving.com/contents/M000290734?utm_source=Naver&utm_medium=Organic&utm_campaign=SERP [웨이브] 보러가기 https://www.wavve.com/player/movie?movieid=MV_C901_SG0000126231&autoplay=y", "origin": "국내", "cat": "코미디·멜로·드라마 영화", "era": "구작(~19)", "ad_type": "협의", "work": "꿈은 이루어진다(2010)", "note": "나인플래너스 저작권 협의"}, {"rank": 48, "id": "zR4xR9RE0UQ", "views": 933587, "subs": 1010, "ratio": 924.3, "date": "20261127", "dur_m": 16, "channel": "Simya Movie", "title": "아이 캠프 따라간 핀란드에서 ≪이름도 모르는 남자≫와 선을 넘었다..8개월 뒤 서울에서 그가 다시 찾아왔다", "desc": "발달장애 아들의 캠프 때문에 핀란드에 온 여자, 우울증을 앓는 딸을 둔 남자. 폭설에 갇힌 단 하루, 이름도 모르는 두 사람은 돌이킬 수 없는 선을 넘습니다. 그리고 8개월 뒤 서울, 쇼윈도 너머에 그 남자가 서 있었습니다. 가정과 사랑 사이에서 흔들리는 두 어른의 이야기. 끝까지 보시면 마지막 한마디가 오래 남습니다. 🎬 작품: 남과 여 (A Man and A Woman, 2016) 🎭 출연: 전도연 · 공유 ※ 이 영상은 작품 소개·리뷰 목적의 편집본이며, 저작권은 원저작권자에게 있습니다. #남과여 #전도연 #공유 #영화리뷰 #영화요약", "origin": "국내", "cat": "코미디·멜로·드라마 영화", "era": "구작(~19)", "ad_type": "순수", "work": "남과 여(2016)", "note": "구독 1,010명 채널 순수 93만"}, {"rank": 49, "id": "lXC3EUgM1WQ", "views": 926465, "subs": 203000, "ratio": 4.6, "date": "20261122", "dur_m": 128, "channel": "멀더의 무비파일", "title": "2026 최신작❗휴.......협의 받느라 늦었습니다...이제는 말이 필요없는 \"아마존 1위 드라마\" 한방에 몰아보기【리처 시즌4】", "desc": "#영화리뷰 #결말포함", "origin": "해외", "cat": "글로벌 OTT 드라마", "era": "신작(25~26)", "ad_type": "협의", "work": "리처 시즌4", "note": "저작권 협의 2시간 몰아보기"}, {"rank": 50, "id": "-dnZHdB55w4", "views": 910662, "subs": 2150000, "ratio": 0.4, "date": "20261210", "dur_m": 32, "channel": "KIMSISEON", "title": "배우 김혜수가 악인이라고? ≪시그널 2≫ 1-3화 몰아보기, 유튜브에서 30분 순삭 공개 🔥", "desc": "#두번째시그널 #김시선 #드라마 #시그널 📺 드라마 ≪두 번째 시그널≫ 1화~3화의 내용입니다. 채널 tvN, 그리고 티빙에서 보실 수 있습니다. ------------------------------------------------------------------------------------ ▶︎ 컨텐츠에 재미를 더하는 시선, 김시선입니다! ◀︎ _ 🔥 영화왕을 꿈꾼 김시선 책 : https://bit.ly/yes24siseon _ 🥩 김시선 영화 리뷰 블로그 : https://blog.naver.com/kimsiseon _ ✊ 김시선 강의 인스타 : https://www.instagram.com/kimsiseon _ ☎️ 기", "origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "era": "신작(25~26)", "ad_type": "협찬", "work": "시그널 2 1~3화", "note": "tvN·티빙 방영 연계"}, {"rank": 51, "id": "X7E-qbnB3P8", "views": 903992, "subs": 4200000, "ratio": 0.2, "date": "20261124", "dur_m": 11, "channel": "지무비 : G Movie", "title": "\"수능 대신 봐 드립니다\"라는 역대급 파격 소재로, 그 제목부터 ≪대리수능≫인, 올해 말 최고의 화제작 떴다..", "desc": "#지무비 #드라마 #대리수능 🎬티빙 오리지널 드라마 ≪대리수능≫, 1~2화의 내용입니다. 현재 티빙에서 감상하실 수 있습니다. --------------------------------------------- 📌 ≪대리수능≫ 바로 보러 가기 → https://tving.onelink.me/xHqC/5gjrhl9s --------------------------------------------- ★★★★★★★★★★★★★★★★★★★★★ 🔆신 등급🔆 가입해주신 Lee-HongWi, 김대선님께 감사드립니다. ★★★★★★★★★★★★★★★★★★★★★ --------------------------------------------- 📌 지무비 멤버", "origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "era": "신작(25~26)", "ad_type": "협찬", "work": "대리수능(1~2화)", "note": "티빙 오리지널 링크"}, {"rank": 52, "id": "N45wyO4nPHs", "views": 899682, "subs": 65700, "ratio": 13.7, "date": "20261201", "dur_m": 21, "channel": "진리의 영화", "title": "와.. 이게 진짜 한국 영화라고요?🔥 한국에선 보기 힘든 독특한 소재와 충격적인 반전으로, OTT 공개 직후 역주행 해버린 바로 그 영화", "desc": "이번 영화는 《6시간 후 너는 죽는다》입니다 *박주현, 재현 주연의 미스터리 스릴러 영화인데요 한국에서는 잘 다루지 않는 소재로 만든 영화라 상당히 흥미롭게 본 영화네요 😊👍 ✨영화는 넷플릭스, 티빙, 왓챠, 웨이브 에서 시청하실 수 있습니다✨ *저작권사로부터 영화 사용을 허가 받은 영상입니다 *The movie clips on my channel has gotten copyright permission of copyright holder. #영화 #영화리뷰 #영화추천 #한국영화", "origin": "국내", "cat": "스릴러·미스터리·반전 영화", "era": "중구작(20~24)", "ad_type": "협의", "work": "6시간 후 너는 죽는다(2024)", "note": "저작권 허가 OTT 역주행작"}, {"rank": 53, "id": "gG3Jj3cah3I", "views": 844090, "subs": 9480, "ratio": 89.0, "date": "20261124", "dur_m": 24, "channel": "썬무비", "title": "2026년 청불 영화 중 유일하게 200만 돌파🔥아버지의 원수를 노린 여자가 판을 뒤집었다…《타짜: 벨제붑의 노래》 [결말포함]", "desc": "같은 이름의 두 친구, 한 명은 운을 타고났고 한 명은 그 운을 질투했다. 절친에게 회사도, 누나도, 목숨까지 빼앗길 뻔한 남자가 500원짜리 동전 하나로 살아남아 전설의 타짜에게 포커를 배우고, 목숨을 건 마지막 판에서 친구에게 되갚는다. 올해 청소년 관람불가 영화 중 유일하게 200만 관객을 돌파한 《타짜: 벨제붑의 노래》를 처음부터 결말까지 한 번에 몰아봅니다. 🎬 작품 정보 타짜: 벨제붑의 노래 (2026) 감독: 최국희 출연: 변요한(장태영), 노재원(박태영) 개봉: 2026년 9월 23일 / 청소년 관람불가 ⏱ 챕터 00:00 인트로 – 목숨을 건 마지막 판 00:57 같은 이름의 두 친구 03:20 함정 – 동전 하나에", "origin": "국내", "cat": "느와르·범죄·참교육 영화", "era": "신작(25~26)", "ad_type": "순수", "work": "타짜: 벨제붑의 노래(2026)", "note": "2026.09 개봉 200만 돌파작"}, {"rank": 54, "id": "cnsufkz144Q", "views": 835267, "subs": 323000, "ratio": 2.6, "date": "20261125", "dur_m": 11, "channel": "픽츄 : Pick-Chu", "title": "자신들이 누구를 담그려는지 전혀 몰랐던 조폭들의 참담한 결말 ㄷㄷ 【신세계】 【마녀】 감독 신작!! 【슬픈열대】", "desc": "안녕하세요 픽츄입니다 오늘 픽해서 츄천해드릴 영화는 슬픈열대 입니다. 슬픈 열대는 지금 바로 극장에서 보실 수 있습니다! 📌본 영상은 저작권 협의를 받아 제작되었으며, 내용은 주관적인 의견을 반영하여 제작되었습니다. #슬픈열대 #신세계 #마녀 #액션 #영화 #신작영화", "origin": "국내", "cat": "개봉 신작 영화(협찬·단독)", "era": "신작(25~26)", "ad_type": "협찬", "work": "슬픈 열대", "note": "개봉 당일 저작권 협의 리뷰"}, {"rank": 55, "id": "--ygJeJfucw", "views": 827645, "subs": 458000, "ratio": 1.8, "date": "20261203", "dur_m": 51, "channel": "디토이야기", "title": "찬 바람이 불면 어김없이 꺼내 보고 싶은 '90년대 겨울 명작' [영화리뷰/결말포함]", "desc": "[One Special Night, 1999] 원작: 희곡 'A Winter Visitor - Jan Hartman' #줄리앤드루스 #제임스가너 #크리스마스영화 #연말영화 #90년대영화 - 본 영상은 직접 작성한 대본과 편집으로 제작되었으며, 영화에 대한 설명과 함께 주관적인 해석이 포함되어 있습니다.", "origin": "해외", "cat": "코미디·시즌·일본실사화", "era": "구작(~19)", "ad_type": "순수", "work": "원 스페셜 나이트(1999)", "note": "12월 겨울/크리스마스 시즌작"}, {"rank": 56, "id": "Ccc5Zs0GFJA", "views": 808133, "subs": 93200, "ratio": 8.7, "date": "20261117", "dur_m": 23, "channel": "하울무비", "title": "와....하필이면 은퇴 후 조용히 산에서 살아가던 전직 \"최정상급 특수요원\"을 건드려버린 범죄조직의 역대급 최후..ㄷㄷ 미쳐버린 몰입감의 레전드 액션영화 [영화리뷰/시간순삭]", "desc": "#영화리뷰 #결말포함 #액션영화 해당 영화는 티빙, 웨이브 등에서 풀버전으로 감상하실 수 있습니다.", "origin": "해외", "cat": "힘숨캐·특수부대·전쟁 액션", "era": "중구작(20~24)", "ad_type": "순수", "work": "은퇴 특수요원 액션", "note": "티빙·웨이브 은퇴 요원물"}, {"rank": 57, "id": "M4A_xjXhCno", "views": 806472, "subs": 686000, "ratio": 1.2, "date": "20261120", "dur_m": 20, "channel": "캡틴라미[captain ramy]", "title": "하필 전학생이 “힘을 숨긴 뱀파이어”면 벌어지는 일ㅋㅋㅋㅋ 겁나 재밌는 신작 드라마《옆자리 프란체스카》", "desc": "'구독'옆에 《종》을 눌러 《전체알림》설정하면 가장 빨리 최신 영상을 시청할 수 있습니다. #캡틴라미 #영화리뷰 #영화소개 #드라마리뷰 #드라마추천 [비지니스 메일] zyacard@naver.com [인스타그램] https://www.instagram.com/captainramy/", "origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "era": "신작(25~26)", "ad_type": "협찬", "work": "옆자리 프란체스카", "note": "신작 드라마 방영 연계"}, {"rank": 58, "id": "C9qWQv7DZyI", "views": 804651, "subs": 665000, "ratio": 1.2, "date": "20261129", "dur_m": 39, "channel": "movie trip 무비트립", "title": "그냥 찌질한 50대 아저씨인줄 알고 개무시했는데 교도소 서열 \"1위\" 범털이었다고 한다 ㄷㄷ 잘가 ㅠㅠ ㅋㅋㅋ", "desc": "#무비트립 #영화 #다크랜드더리턴 #다르살림 #액션 #참교육 #넷플릭스 #B 구독자 여러분, 안녕하십니까? (❁´◡`❁) 오늘도 저희 무비트립에 탑승해주셔서 대단히 고맙습니다. 오늘 소개해드린 영상은 [다크랜드:더 리턴] 이었는데요. 편안한 감상되시길 바라며, 영상이 끝날 때까지 자리에서 이탈하지 마시고, 좋아요❤와 구독 버튼❤은 영상 하단에 비치되어 있으니 많은 이용 부탁드립니다. 저희 무비트립은 앞으로도 여러분께 정성을 다하겠습니다. 고맙습니다. (´▽`ʃ♡ƪ)❤ 📌 무비트립 멤버십 가입 → @movietrip_official *멤버십에 가입하시면 회원 전용🔥선공개🔥 영상을 즐기실 수 있습니다. 본 영상은 저작권 협의 하에", "origin": "해외", "cat": "힘숨캐·특수부대·전쟁 액션", "era": "중구작(20~24)", "ad_type": "협의", "work": "다크랜드 더 리턴(2023)", "note": "#B 협의 + 해외 21만·국내 160만 기검증"}, {"rank": 59, "id": "7JFVDifzmpc", "views": 797201, "subs": 1640000, "ratio": 0.5, "date": "20261127", "dur_m": 61, "channel": "Dramatic Choice", "title": "A24에서 아시아 유일 어퍼컷튜브에만 저작권 허락해준 2026년 신작", "desc": "* 본 콘텐츠는 저작권자로부터 사용 허락 및 화이트리스트 승인을 받은 작품입니다 #크리스탈레이크 #peacock #어퍼컷Tube 《크리스탈 레이크》 시즌1 요약입니다 출처: peacock 《크리스탈 레이크》 바로가기 링크 https://bit.ly/4j69jgB 어퍼컷Tube 맴버십 가입 링크 https://www.youtube.com/channel/UCuK80YHBZyyKrr2B1oHrgrw/join", "origin": "해외", "cat": "글로벌 OTT 드라마", "era": "신작(25~26)", "ad_type": "협찬", "work": "크리스탈 레이크(A24)", "note": "A24·피콕 아시아 유일 공식 승인"}, {"rank": 60, "id": "IYMuWgqAc6Q", "views": 791577, "subs": 7480, "ratio": 105.8, "date": "20261130", "dur_m": 33, "channel": "칠링무비", "title": "🔥2026년 연말 추천작🔥살인을 금지당한 전설의 킬러가 크리스마스를 보내는 방법ㅋㅋ", "desc": "페이블 2, 2021 일본 주연: 오카다 준이치, 키무라 후미노, 야마모토 미즈키, 히라테 유리나, 츠츠미 신이치, 안도 마사노부 장르: 코미디, 액션, 범죄 🎬 칠링무비 한 편의 영화를 가장 편안하게 즐기는 방법. 숨겨진 명작부터 유쾌한 코미디 영화까지, 해외 영화를 쉽고 재미있게 소개합니다. Movie Review | Movie Recap | Movie Explained #영화리뷰 #결말포함 #코미디영화 #액션영화 #실사화 #일본영화 #페이블", "origin": "해외", "cat": "코미디·시즌·일본실사화", "era": "중구작(20~24)", "ad_type": "순수", "work": "페이블 2(2021)", "note": "국내 185만 기검증 + 연말 킬러 코미디"}, {"rank": 61, "id": "oJ4i_N-MIJA", "views": 787167, "subs": 1260000, "ratio": 0.6, "date": "20261116", "dur_m": 21, "channel": "About time", "title": "와 미쳤다 ㅋㅋ《킹스맨》감독이🔥존 시나 헨리 카빌 섭외해 만든 꿀잼 첩보 액션 영화🔥전 세계 1위 소설 작가가 CIA 요원을 한 방에 제압할 수 있었던 이유 ㄷㄷ", "desc": "#드라마 #영화 #영화리뷰 #아가일 #액션 #코미디 #첩보 #존시나 #헨리카빌 #브라이스달라스하워드 #4k 😎영화: 아가일 🐱‍👤 어바웃타임 멤버십 가입 🔗 https://www.youtube.com/channel/UCxn_EHVOJnrEJBZY2p3E6Sg/join *멤버십에 가입하시면 🔥무삭제 영상🔥선공개 영상🔥결말포함 영상을 즐기실 수 있습니다. --------------------------------------------------------- 🐱‍👤 멤버십 가입 감사드립니다🐱‍👤 -인승민 -kwon09k -이민주 -seanlee4642 -쿠모쿠모 -노션영 -참새벽 -hana-n1d8d -벙거 -전창배 -스나이퍼", "origin": "해외", "cat": "힘숨캐·특수부대·전쟁 액션", "era": "중구작(20~24)", "ad_type": "순수", "work": "아가일(2024)", "note": "2024 첩보 코미디 액션"}, {"rank": 62, "id": "bDQ9nfrMeUo", "views": 772489, "subs": 302000, "ratio": 2.6, "date": "20261125", "dur_m": 30, "channel": "무드킹", "title": "교도소장과 위험한 거래를 한 죄수들.. 평단이 극찬한 묵직한 생존 스릴러 [결말포함]", "desc": "#더웨이트 더 웨이트 감독: 패드릭 맥킨리 출연: 에단 호크, 러셀 크로우, 줄리아 존스, 오스틴 아멜리오, 샘 하젤딘, 조지 버저스, 애비 내쉬, 루카스 링가르드 퇴네센 수상 및 후보 내역 제71회 바야돌리드 국제 영화제 (최우수 작품상 후보) 비즈니스 문의: joohnin23@gmail.com 채널에 가입해 주시면 영상 제작에 큰 도움이 됩니다!! 감사합니다🙏🏻💕💕 https://www.youtube.com/channel/UCzAwNywSkY0ycIqZL29zClg/join", "origin": "해외", "cat": "생존·감동실화·여운 명작", "era": "신작(25~26)", "ad_type": "순수", "work": "더 웨이트(2026)", "note": "해외 10/21 리캡 후 국내 연쇄 떡상"}, {"rank": 63, "id": "ogamue2_fHM", "views": 767276, "subs": 52800, "ratio": 14.5, "date": "20261126", "dur_m": 38, "channel": "소영화녀", "title": "🔥타임루프물 중에서 최강 원탑🔥‼️처음부터 끝까지 긴장을 놓을 수 없는 미친 반전 영화‼️(영화리뷰/결말포함/드라마리뷰)", "desc": "영화 제목 \"타임 패러독스\" 협업문의 ❤️1212hot1313@gmail.com❤️ #영화추천 #영화리뷰 #명작 #추천 #몰아보기", "origin": "해외", "cat": "SF·괴수·반전 스릴러", "era": "구작(~19)", "ad_type": "순수", "work": "타임 패러독스(2014)", "note": "해외 149만·국내 다수 기검증 반전물"}, {"rank": 64, "id": "9X29EYABj2E", "views": 761437, "subs": 1200000, "ratio": 0.6, "date": "20261214", "dur_m": 18, "channel": "B Man 삐맨", "title": "둠스데이 보기전 필수, 26년 역사의 엑스맨 시리즈 총정리! 필요한 것만 싹 정리했습니다😉", "desc": "#어벤져스, #어벤져스둠스데이, #보기전총정리, 00:00 - 인트로 00:19- 엑스맨이란? 00:58 - 엑스맨 05:28 - 엑스맨 2 09:58 - 엑스맨 - 최후의 전쟁 15:10 - 엑스맨 3부작 이후 16:01 - 리부트 엑스맨 4부작 16:40 - 데이즈 오브 퓨처 패스트는 알아둘 것 17:47 - 냉정히 말하자면 18:31 - 마무리", "origin": "해외", "cat": "프랜차이즈·속편 총정리", "era": "신작연계", "ad_type": "순수", "work": "엑스맨 26년 총정리", "note": "어벤져스 둠스데이 전 복습"}, {"rank": 65, "id": "l_fzTKAxahc", "views": 758356, "subs": 4230, "ratio": 179.3, "date": "20261120", "dur_m": 8, "channel": "이씨네 Re-cine", "title": "원래 결말은 달랐다! 《스타쉽 트루퍼스》에서 삭제된 장면과 제작 비하인드", "desc": "TV에서 틀어주면 채널을 못 돌리게 만드는 SF 액션의 전설, 《스타쉽 트루퍼스》(1997)의 제작 비하인드입니다.", "origin": "해외", "cat": "SF·괴수·반전 스릴러", "era": "구작(~19)", "ad_type": "순수", "work": "스타쉽 트루퍼스(1997)", "note": "구독 4.2천명 비하인드 75만"}, {"rank": 66, "id": "5ClgxkCsXl4", "views": 750976, "subs": 286000, "ratio": 2.6, "date": "20261117", "dur_m": 48, "channel": "리뷰 봐야지", "title": "얼마나 재밌길래? 공개 3일 만에 넷플 \"1위\" 찍고 해외 TOP10까지 휩쓴 코믹 액션 대작", "desc": "#드라마 #몰아보기 #굿보이 #박보검 ✔JTBC 드라마 '굿보이' 1-6회 리뷰입니다. ✔드라마 정주행 : https://jtbc.co.kr/pay/discount ✔해당 콘텐트는 모든 권리가 해결되었습니다.", "origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "era": "신작(25~26)", "ad_type": "협찬", "work": "굿보이(1~6회)", "note": "JTBC 공식 콜라보 이용권"}, {"rank": 67, "id": "cyAif-qYXc4", "views": 744026, "subs": 167000, "ratio": 4.5, "date": "20261125", "dur_m": 34, "channel": "영화천국", "title": "《34분 순삭》하필 은퇴후 힘을 숨긴 \"중국집 알바\" 출신 레전드 조폭을 건드린 양아치들의 최후(영화리뷰 결말포함)", "desc": "#영화리뷰 #결말포함 *본 영상의 저작권은 배급사에 있으며 일체의 광고비를 받지않은 자발적 영화 홍보 리뷰입니다. *The copyright of this video is a voluntary movie promotion review that belongs to the distributor and has not received any advertising fees. 👍영화 \"용루각\" 리뷰보다 재밌는 풀영상 보러가기 https://www.coupangplay.com/titles/54bde7ee-462e-49cf-9300-ba5485eb9b4a", "origin": "국내", "cat": "느와르·범죄·참교육 영화", "era": "중구작(20~24)", "ad_type": "협의", "work": "용루각(2020)", "note": "배급사 저작권 보유(자발적 홍보)"}, {"rank": 68, "id": "d8idJ9TyrkE", "views": 743270, "subs": 167000, "ratio": 4.5, "date": "20261209", "dur_m": 29, "channel": "영화천국", "title": "하필 \"신급\" 싸움천재 복학생을 건드린 전국구 불량서클의 끔찍한 최후..", "desc": "#영화리뷰 #결말포함 *본 영상의 저작권은 배급사에 있으며 일체의 광고비를 받지않은 자발적 영화 홍보 리뷰입니다. *The copyright of this video is a voluntary movie promotion review that belongs to the distributor and has not received any advertising fees. 👍영화 \"우리들의 일기\" 리뷰보다 재밌는 풀영상 시청하세요", "origin": "국내", "cat": "느와르·범죄·참교육 영화", "era": "구작(~19)", "ad_type": "협의", "work": "우리들의 일기(2017)", "note": "배급사 저작권 보유(자발적 홍보)"}, {"rank": 69, "id": "5XuhyB96Hvk", "views": 731193, "subs": 34700, "ratio": 21.1, "date": "20261118", "dur_m": 20, "channel": "최스릴", "title": "결혼식 3주 남았는데 예비 신랑보다 더 마음에 드는 상대를 만난다면..?", "desc": "#영화리뷰 #한국영화 영화 제목은 ≪애인≫입니다. 📌 영화 보러가기 ▶https://www.youtube.com/watch?v=CtPqSQtM4HE 본 영상은 영화 저작권 보유자의 공식 요청 및 허가를 받아 제작되었습니다. 합법적인 라이선스에 따라 제작된 콘텐츠입니다 This video was produced with the official request and permission of the copyright holder of the movie : The Intimate\" This content was created under a legal license.", "origin": "국내", "cat": "코미디·멜로·드라마 영화", "era": "구작(~19)", "ad_type": "협의", "work": "애인(2005)", "note": "저작권 보유자 공식 요청/허가"}, {"rank": 70, "id": "lEynAdmuZQw", "views": 708457, "subs": 2620, "ratio": 270.4, "date": "20261203", "dur_m": 20, "channel": "남씨네", "title": "와.. 남의 죄를 대신 뒤집어쓰고 2년 감옥살이한 전직 형사가 약속받은 7억을 받으러 리볼버 들고 나타나는.. 역대급 복수 누아르 영화..", "desc": "#리볼버 #한국영화 #결말포함 #영화리뷰 #전도연 영화 리볼버(2024) · 감독 오승욱 · 출연 전도연, 지창욱, 임지연 · 배급 플러스엠 엔터테인먼트 ※ 이 영상은 결말을 포함한 영화 리뷰입니다", "origin": "국내", "cat": "느와르·범죄·참교육 영화", "era": "중구작(20~24)", "ad_type": "순수", "work": "리볼버(2024)", "note": "구독 2,620명 채널 순수 70만"}, {"rank": 71, "id": "_IX9owr_mfk", "views": 708168, "subs": 665000, "ratio": 1.1, "date": "20261121", "dur_m": 18, "channel": "movie trip 무비트립", "title": "손씻고 조용히 살아가던 전직 🔥인간병기🔥를 잘못 건드리면 벌어지는 일 ㄷㄷ", "desc": "#무비트립 #영화 #도미니크불사조 #액션 #영화리뷰 #스릴러 #액션영화 #B 구독자 여러분, 안녕하십니까? (❁´◡`❁) 오늘도 저희 무비트립에 탑승해주셔서 대단히 고맙습니다. 📌 ≪도미니크:불사조≫는 KT 지니 TV, SK Btv, LG U+tv 등 다양한 플랫폼에서 감상하실 수 있습니다 지금 바로 보러 가기👇 https://utvmobile.lguplus.co.kr/detail/AM24S/M0124BE049PPV00?from=search https://www.coupangplay.com/content/abe6dfc0-e4bc-42ff-a8e5-43a21c1f8a60 https://watcha.com/ko/contents/md", "origin": "해외", "cat": "힘숨캐·특수부대·전쟁 액션", "era": "중구작(20~24)", "ad_type": "협찬", "work": "도미니크 불사조(2024)", "note": "IPTV·쿠팡플레이·왓챠 링크"}, {"rank": 72, "id": "Dr8NTnT4m-U", "views": 697998, "subs": 7480, "ratio": 93.3, "date": "20261205", "dur_m": 29, "channel": "칠링무비", "title": "와...🔥해리포터와 나 홀로 집에🔥를 탄생시킨 감독이 제작한 크리스마스 코미디 ㅋㅋ", "desc": "크리스마스 건너뛰기 (Christmas with the Kranks), 2005 미국 주연: 팀 알렌, 제이미 리 커티스, M. 에멧 월쉬 장르: 코미디, 가족 🎬 칠링무비 한 편의 영화를 가장 편안하게 즐기는 방법. 숨겨진 명작부터 유쾌한 코미디 영화까지, 해외 영화를 쉽고 재미있게 소개합니다. Movie Review | Movie Recap | Movie Explained #영화리뷰 #결말포함 #코미디영화 #가족영화 #크리스마스영화", "origin": "해외", "cat": "코미디·시즌·일본실사화", "era": "구작(~19)", "ad_type": "순수", "work": "크리스마스 건너뛰기(2005)", "note": "구독 7.4천명 12월 시즌 코미디"}, {"rank": 73, "id": "iRvG7vfGghM", "views": 689926, "subs": 4200000, "ratio": 0.2, "date": "20261121", "dur_m": 10, "channel": "지무비 : G Movie", "title": "≪겨울왕국3≫..? 개미쳤다.. 주토피아, 겨울왕국 팀이 총출동해 작정하고 만든 2026 디즈니 신작..", "desc": "#지무비 #영화 #헥스마녀왕국 🎬영화, ≪헥스: 마녀왕국≫은 오는 11월 25일 개봉합니다. --------------------------------------------- 📌 ≪헥스: 마녀왕국≫ 예매 · 쿠폰 · 이벤트 참여하러 가기 → https://litt.ly/hexed --------------------------------------------- ★★★★★★★★★★★★★★★★★★★★★ 🔆신 등급🔆 가입해주신 Lee-HongWi, 김대선님께 감사드립니다. ★★★★★★★★★★★★★★★★★★★★★ --------------------------------------------- 📌 지무비 멤버십 가입 → https://www.", "origin": "해외", "cat": "코미디·시즌·일본실사화", "era": "신작(25~26)", "ad_type": "협찬", "work": "헥스 마녀왕국(2026)", "note": "디즈니 개봉 예매/쿠폰 링크"}, {"rank": 74, "id": "rW9YvEGtfJU", "views": 665949, "subs": 11400, "ratio": 58.4, "date": "20261121", "dur_m": 16, "channel": "다크 아워[Dark Hour]", "title": "🔥성형외과 의사 아버지에게 못생겼다고 가스라이팅 당한 왕따 존예녀가 흑화하면 생기는 일🔥 결말포함", "desc": "안녕하세요 다크아워 입니다 오늘 소개해드릴 영화는 [룩어웨이,2019]입니다 #영화리뷰 #결말포함 #몰아보기 #영화 #리뷰 #추천 #인디아아이슬리 #공포 #스릴러 #룩어웨이 *심한 욕설이나 비방이 포함된 댓글은 삭제 처리 될 수 있습니다", "origin": "해외", "cat": "SF·괴수·반전 스릴러", "era": "구작(~19)", "ad_type": "순수", "work": "룩어웨이(2019)", "note": "국내 135만 기검증 공포스릴러"}], "kr_cats": [{"origin": "국내", "cat": "드라마 몰아보기(OTT·방송)", "n": 14, "avg_v": 1389263, "max_v": 3203701, "small": 0, "org": 0, "lic": 0, "ad": 14, "examples": [{"work": "가족계획 S1(S2앞두고)", "views": 3203701, "id": "_FNrr5EoDwA"}, {"work": "문무 1~2화", "views": 2776673, "id": "Yx8R5dyYbMc"}, {"work": "굿파트너2 1~2화", "views": 1756061, "id": "Rj0X17QGktg"}]}, {"origin": "국내", "cat": "느와르·범죄·참교육 영화", "n": 9, "avg_v": 1196057, "max_v": 1821466, "small": 4, "org": 5, "lic": 4, "ad": 0, "examples": [{"work": "원더풀고스트(2018)", "views": 1821466, "id": "0C0-EoQs4MM"}, {"work": "사생결단(2006)", "views": 1769391, "id": "MwkXe6lbBJc"}, {"work": "와일드 카드(2003)", "views": 1559391, "id": "Z4NZakWzc6M"}]}, {"origin": "국내", "cat": "코미디·멜로·드라마 영화", "n": 5, "avg_v": 946590, "max_v": 1090205, "small": 3, "org": 1, "lic": 4, "ad": 0, "examples": [{"work": "백수아파트(2025)", "views": 1090205, "id": "2n0hBRXNmbI"}, {"work": "만무방(1994)", "views": 1031662, "id": "7dpp7zD78pI"}, {"work": "꿈은 이루어진다(2010)", "views": 946305, "id": "l4LA8DQy614"}]}, {"origin": "국내", "cat": "개봉 신작 영화(협찬·단독)", "n": 4, "avg_v": 2017353, "max_v": 2966716, "small": 0, "org": 0, "lic": 0, "ad": 4, "examples": [{"work": "슬픈 열대", "views": 2966716, "id": "Jh8NRpuX2yo"}, {"work": "청어", "views": 2659188, "id": "RQfiZIvuG9Q"}, {"work": "슬픈 열대", "views": 1608241, "id": "hD4d0WNg6sg"}]}, {"origin": "국내", "cat": "프랜차이즈·라인업·속편", "n": 2, "avg_v": 1282697, "max_v": 1600245, "small": 1, "org": 2, "lic": 0, "ad": 0, "examples": [{"work": "아덴만+천천히+둠스데이", "views": 1600245, "id": "WIyK7ozKIkc"}, {"work": "마녀 1+2 총정리", "views": 965149, "id": "QDsc_B9zf2w"}]}, {"origin": "국내", "cat": "스릴러·미스터리·반전 영화", "n": 1, "avg_v": 899682, "max_v": 899682, "small": 1, "org": 0, "lic": 1, "ad": 0, "examples": [{"work": "6시간 후 너는 죽는다(2024)", "views": 899682, "id": "N45wyO4nPHs"}]}], "en_cats": [{"origin": "해외", "cat": "힘숨캐·특수부대·전쟁 액션", "n": 12, "avg_v": 1356354, "max_v": 2841560, "small": 2, "org": 4, "lic": 4, "ad": 4, "examples": [{"work": "워리어 키드(2026)", "views": 2841560, "id": "1o3uoEjOntA"}, {"work": "더 커버넌트(2023)", "views": 2184790, "id": "Fefe17I9aQ4"}, {"work": "워리어 키드(2026)", "views": 1793893, "id": "R3bIKxofjbg"}]}, {"origin": "해외", "cat": "생존·감동실화·여운 명작", "n": 7, "avg_v": 1158928, "max_v": 1480985, "small": 3, "org": 6, "lic": 1, "ad": 0, "examples": [{"work": "더 웨이(2010)", "views": 1480985, "id": "Wub0gi_-q9Q"}, {"work": "하트 오브 더 비스트(2026)", "views": 1351102, "id": "FTVRbZWvs5M"}, {"work": "하트 오브 더 비스트(2026)", "views": 1335236, "id": "Y3tldGd5H3E"}]}, {"origin": "해외", "cat": "SF·괴수·반전 스릴러", "n": 6, "avg_v": 955701, "max_v": 1461670, "small": 5, "org": 5, "lic": 1, "ad": 0, "examples": [{"work": "쥬라기 월드(2015)", "views": 1461670, "id": "nN6ruRLEVUs"}, {"work": "다운사이징(2017)", "views": 1065982, "id": "bUU2Bd44Yv4"}, {"work": "아포칼립스Z 2(2026)", "views": 1014974, "id": "-T5p1JU1gFw"}]}, {"origin": "해외", "cat": "글로벌 OTT 드라마", "n": 5, "avg_v": 2386863, "max_v": 5646775, "small": 0, "org": 0, "lic": 2, "ad": 3, "examples": [{"work": "반지의제왕 힘의반지 S3", "views": 5646775, "id": "a1j8DxyxOk4"}, {"work": "블레이드러너 2099", "views": 2923063, "id": "0xpLdRHGTIU"}, {"work": "터미널 리스트", "views": 1640814, "id": "43KP7_1KnlM"}]}, {"origin": "해외", "cat": "프랜차이즈·속편 총정리", "n": 5, "avg_v": 2245367, "max_v": 5380879, "small": 2, "org": 4, "lic": 0, "ad": 1, "examples": [{"work": "어벤져스 둠스데이 전 15편", "views": 5380879, "id": "Klo1bX33uno"}, {"work": "삼체 S1(S2 앞두고)", "views": 2224825, "id": "4hitw6D1Uso"}, {"work": "어벤져스 둠스데이 15분", "views": 1834623, "id": "lA-b4bF13Po"}]}, {"origin": "해외", "cat": "코미디·시즌·일본실사화", "n": 4, "avg_v": 751786, "max_v": 827645, "small": 2, "org": 3, "lic": 0, "ad": 1, "examples": [{"work": "원 스페셜 나이트(1999)", "views": 827645, "id": "--ygJeJfucw"}, {"work": "페이블 2(2021)", "views": 791577, "id": "IYMuWgqAc6Q"}, {"work": "크리스마스 건너뛰기(2005)", "views": 697998, "id": "Dr8NTnT4m-U"}]}], "cross_checks": [{"work": "하트 오브 더 비스트 (2026)", "kr_hit": "극장매점 135만 (11/22) → 토리시네마 133만 (11/30)", "kr_id": "FTVRbZWvs5M", "en_first": "2026-11-06 · 10.4만 (Fast Forward Clips) / 11-11 · 9.2만 (RecapX)", "kr_prev": "없음 (국내 최초급 선점)", "verdict": "해외 신작 선행 → 16일 뒤 선점", "en_q": "Heart of the Beast 2026 movie recap", "kr_q": "하트 오브 더 비스트 영화리뷰"}, {"work": "더 웨이트 (2026)", "kr_hit": "무드킹 77만 (11/25) · 무비아저씨 78만 (10/29)", "kr_id": "bDQ9nfrMeUo", "en_first": "2026-10-20 · 1.8만 (Fast Forward) / 10-21 · 21만 (RecapX)", "kr_prev": "어바웃타임 161만 · 달콤 리뷰 123만", "verdict": "해외 신작 선행 → 8일 뒤 연쇄 폭주", "en_q": "The Weight Ethan Hawke movie recap", "kr_q": "더 웨이트 영화리뷰"}, {"work": "워리어 키드 (2026)", "kr_hit": "어바웃타임 284만 (12/09) · 카랑 179만 (12/09)", "kr_id": "1o3uoEjOntA", "en_first": "13.4만 (Fast Forward Clips)", "kr_prev": "같은 날 동시 업로드 (카랑은 애플TV 공식 링크)", "verdict": "애플TV+ 신작 공개일 직격", "en_q": "Way of the Warrior Kid movie recap", "kr_q": "워리어 키드 영화리뷰"}, {"work": "뮤티니 (2026)", "kr_hit": "어바웃타임 167만 (11/20) · U무비 117만 (11/21)", "kr_id": "9dIWsrqvU9Y", "en_first": "5천 뷰 수준 (거의 없음)", "kr_prev": "드림텔러 62만 등 동시다발 IPTV 링크", "verdict": "국내 IPTV VOD 출시 홍보 타이밍", "en_q": "Mutiny Jason Statham movie recap", "kr_q": "뮤티니 영화리뷰"}, {"work": "핀치 (2021)", "kr_hit": "무비아저씨 106만 (12/09)", "kr_id": "kssBkmOYT3Y", "en_first": "2021-11-19 · 650만 (Mystery Recapped)", "kr_prev": "2022-08-28 카랑 2,000만 뷰 · 2025 오티티 66만", "verdict": "해외+국내 초대형 기검증작 재수확", "en_q": "Finch Tom Hanks movie recap", "kr_q": "핀치 영화리뷰"}, {"work": "다운사이징 (2017)", "kr_hit": "시네 압축기 106만 (11/25)", "kr_id": "bUU2Bd44Yv4", "en_first": "2018-08-31 · 180만 (NitPix) / 2025-12 · 53만", "kr_prev": "무비체인 823만 뷰 · 엠터 290만 뷰", "verdict": "국내 초대형 기검증작 재수확", "en_q": "Downsizing movie recap", "kr_q": "다운사이징 영화리뷰"}, {"work": "세러핌 폴스 (2006)", "kr_hit": "무드킹 103만 (12/11)", "kr_id": "7_FvlxdtYDA", "en_first": "2025-02-02 · 61.7만 (Forgotten Movies)", "kr_prev": "2026-08-17 U무비 74만 뷰", "verdict": "해외 리캡 → 국내 중형 → 국내 재수확", "en_q": "Seraphim Falls movie recap", "kr_q": "세러핌 폴스 영화리뷰"}, {"work": "다크랜드 더 리턴 (2023)", "kr_hit": "무비트립 80만 (11/29)", "kr_id": "C9qWQv7DZyI", "en_first": "2026-06-30 · 21.6만 (Movie Recap Tagalog)", "kr_prev": "2026-10-23 무빗무빗 66만 · 다크아워 160만 · 드림텔러 111만", "verdict": "해외 리캡 → 국내 연쇄 복제 (#B 협의)", "en_q": "Darkland The Return movie recap", "kr_q": "다크랜드 더 리턴 영화리뷰"}, {"work": "추룡 (2017)", "kr_hit": "무비트립 137만 (12/15)", "kr_id": "lmklJ-K_Ouw", "en_first": "거의 없음 (27만 수준)", "kr_prev": "2024-05-05 시네마홀릭 254만 뷰 · 무비손 167만", "verdict": "국내 기검증작 재수확 (#B 협의)", "en_q": "Chasing the Dragon movie recap", "kr_q": "추룡 영화리뷰"}, {"work": "더 웨이 (2010)", "kr_hit": "무드킹 148만 (12/01)", "kr_id": "Wub0gi_-q9Q", "en_first": "거의 없음 (1.6만 수준)", "kr_prev": "2023-03 스토리머 38만 · 굿미드 67만", "verdict": "국내 기검증 감동명작 재수확", "en_q": "The Way 2010 movie recap", "kr_q": "더 웨이 영화리뷰"}, {"work": "더 리턴 / 오디세우스 (2024)", "kr_hit": "토리시네마 107만 (11/24)", "kr_id": "RH7cPxRrwEI", "en_first": "26.6만 (Ray Explains)", "kr_prev": "리뷰엉이 260만 뷰", "verdict": "국내 기검증작 재수확", "en_q": "The Return 2024 movie recap", "kr_q": "더 리턴 오디세우스 영화리뷰"}, {"work": "페이블 2 (2021 일본)", "kr_hit": "칠링무비 79만 (11/30)", "kr_id": "IYMuWgqAc6Q", "en_first": "거의 없음", "kr_prev": "시네마톡 185만 뷰", "verdict": "국내 기검증작 재수확", "en_q": "The Fable 2 movie recap", "kr_q": "페이블 2 영화리뷰"}]};
+
+function fmtNum(n) { return Number(n).toLocaleString("ko-KR"); }
+function fmtMan(n) {
+  if (n >= 10000) return (n / 10000).toFixed(n >= 100000 ? 0 : 1) + "만";
+  return fmtNum(n);
+}
+function fmtDate(s) { return s.slice(0,4) + "-" + s.slice(4,6) + "-" + s.slice(6,8); }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+const state = {
+  origin: "ALL",
+  ad: "ALL",
+  size: "ALL",
+  era: "ALL",
+  cat: "ALL",
+  sort: "views",
+  q: "",
+};
+
+function renderCatTable(tbodySel, list, originName) {
+  const tb = document.querySelector(tbodySel);
+  tb.innerHTML = list.map(c => {
+    const exHtml = c.examples.map(e =>
+      `<a class="ex-chip" href="https://youtu.be/${e.id}" target="_blank" onclick="event.stopPropagation()">${esc(e.work)} (${Math.round(e.views/10000)}만)</a>`
+    ).join("");
+    return `<tr class="clickable-row" data-origin="${originName}" data-cat="${esc(c.cat)}">
+      <td><strong>${esc(c.cat)}</strong></td>
+      <td class="num"><strong>${c.n}</strong></td>
+      <td class="num">${Math.round(c.avg_v/10000)}만 / <strong>${Math.round(c.max_v/10000)}만</strong></td>
+      <td class="num">${c.small > 0 ? `<span class="badge b-small">${c.small}편</span>` : "0"}</td>
+      <td style="white-space:nowrap;">
+        <span class="badge b-pure">${c.org}</span>
+        <span class="badge b-lic">${c.lic}</span>
+        <span class="badge b-ad">${c.ad}</span>
+      </td>
+      <td>${exHtml}</td>
+    </tr>`;
+  }).join("");
+}
+
+renderCatTable("#tbl-kr-cat tbody", DATA.kr_cats, "국내");
+renderCatTable("#tbl-en-cat tbody", DATA.en_cats, "해외");
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.remove("show"), 1600);
+}
+
+function copyText(text, btn, toastMsg) {
+  const done = () => {
+    if (btn) {
+      const orig = btn.dataset.orig || btn.textContent;
+      btn.dataset.orig = orig;
+      btn.textContent = "복사됨 ✓";
+      btn.classList.add("copied");
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove("copied");
+      }, 1200);
+    }
+    showToast(toastMsg || ("복사 완료: " + text));
+  };
+  const fallback = () => {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { prompt("복사할 URL:", text); }
+    document.body.removeChild(ta);
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+let currentFilteredRows = [];
+
+document.querySelector("#tbl-cross tbody").innerHTML = DATA.cross_checks.map(r => {
+  const enUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(r.en_q);
+  const krUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(r.kr_q);
+  const watchUrl = "https://www.youtube.com/watch?v=" + r.kr_id;
+  return `<tr>
+    <td><strong>${esc(r.work)}</strong></td>
+    <td>
+      <a href="https://youtu.be/${r.kr_id}" target="_blank">${esc(r.kr_hit)} ↗</a>
+      <div class="url-row">
+        <span class="url-code">https://youtu.be/${r.kr_id}</span>
+        <button class="copy-btn" type="button" onclick="copyText('${watchUrl}', this)">URL 복사</button>
+      </div>
+    </td>
+    <td>${esc(r.en_first)}</td>
+    <td>${esc(r.kr_prev)}</td>
+    <td><span class="badge b-pure">${esc(r.verdict)}</span></td>
+    <td style="white-space:nowrap;">
+      <a class="ex-chip" href="${enUrl}" target="_blank">영어 검색 ↗</a>
+      <a class="ex-chip" href="${krUrl}" target="_blank">한국 검색 ↗</a>
+    </td>
+  </tr>`;
+}).join("");
+
+const allCats = [...new Set(DATA.items.map(x => x.cat))];
+const selCat = document.getElementById("sel-cat");
+allCats.forEach(c => {
+  const opt = document.createElement("option");
+  opt.value = c;
+  opt.textContent = c;
+  selCat.appendChild(opt);
+});
+
+function syncButtons() {
+  document.querySelectorAll("button[data-f]").forEach(b => {
+    b.classList.toggle("active", state[b.dataset.f] === b.dataset.v);
+  });
+  document.querySelectorAll("button[data-sort]").forEach(b => {
+    b.classList.toggle("active", state.sort === b.dataset.sort);
+  });
+  selCat.value = state.cat;
+  document.querySelectorAll("tr.clickable-row").forEach(tr => {
+    tr.classList.toggle("active-cat", tr.dataset.origin === state.origin && tr.dataset.cat === state.cat);
+  });
+}
+
+function renderAll() {
+  syncButtons();
+  let rows = DATA.items.filter(x => {
+    if (state.origin !== "ALL" && x.origin !== state.origin) return false;
+    if (state.ad !== "ALL" && x.ad_type !== state.ad) return false;
+    if (state.size === "SMALL" && x.subs >= 100000) return false;
+    if (state.size === "LARGE" && x.subs < 100000) return false;
+    if (state.era !== "ALL") {
+      if (state.era === "연계") {
+        if (!x.era.includes("연계")) return false;
+      } else if (x.era !== state.era) return false;
+    }
+    if (state.cat !== "ALL" && x.cat !== state.cat) return false;
+    if (state.q) {
+      const q = state.q.toLowerCase();
+      const hay = (x.title + " " + x.channel + " " + x.work + " " + x.note + " " + x.desc + " " + x.cat).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (state.sort === "views") rows.sort((a, b) => b.views - a.views);
+  else if (state.sort === "ratio") rows.sort((a, b) => b.ratio - a.ratio);
+  else if (state.sort === "date") rows.sort((a, b) => b.date.localeCompare(a.date));
+
+  currentFilteredRows = rows;
+
+  const krCnt = rows.filter(x => x.origin === "국내").length;
+  const enCnt = rows.filter(x => x.origin === "해외").length;
+  const pureCnt = rows.filter(x => x.ad_type === "순수").length;
+  const smallCnt = rows.filter(x => x.subs < 100000).length;
+  document.getElementById("count-bar").innerHTML =
+    `현재 표시: <strong>${rows.length}편</strong> / 전체 74편 &nbsp;|&nbsp; 국내 ${krCnt} · 해외 ${enCnt} &nbsp;|&nbsp; 순수 자체선정 ${pureCnt} &nbsp;|&nbsp; 중소(&lt;10만) ${smallCnt}`;
+
+  document.querySelector("#tbl-all tbody").innerHTML = rows.map((x, idx) => {
+    const adBadge = x.ad_type === "순수" ? "b-pure" : (x.ad_type === "협의" ? "b-lic" : "b-ad");
+    const orgBadge = x.origin === "국내" ? "b-kr" : "b-en";
+    const smallBadge = x.subs < 100000 ? `<span class="badge b-small">중소 · ${x.ratio}배</span>` : `<span class="subline">${x.ratio}배</span>`;
+    const watchUrl = `https://www.youtube.com/watch?v=${x.id}`;
+    return `<tr>
+      <td class="num">${idx + 1}<div class="subline">전체#${x.rank}</div></td>
+      <td>
+        <a href="https://youtu.be/${x.id}" target="_blank">
+          <img class="thumb" src="https://i.ytimg.com/vi/${x.id}/mqdefault.jpg" loading="lazy" alt="thumb" />
+        </a>
+      </td>
+      <td class="title-cell">
+        <a href="https://youtu.be/${x.id}" target="_blank">${esc(x.title)} ↗</a>
+        <div class="url-row">
+          <span class="url-code">https://youtu.be/${x.id}</span>
+          <button class="copy-btn" type="button" onclick="copyText('${watchUrl}', this)">URL 복사</button>
+        </div>
+        <div class="subline" style="margin-top:4px;"><strong>작품:</strong> ${esc(x.work)} &nbsp;|&nbsp; <strong>단서:</strong> ${esc(x.note)}</div>
+        <div class="subline" style="opacity:0.78;">${esc(x.desc.slice(0, 140))}${x.desc.length > 140 ? "…" : ""}</div>
+      </td>
+      <td>
+        <strong>${esc(x.channel)}</strong>
+        <div class="subline">구독 ${fmtMan(x.subs)}명</div>
+        <div>${smallBadge}</div>
+      </td>
+      <td class="num"><strong>${fmtNum(x.views)}</strong><div class="subline">${fmtMan(x.views)}</div></td>
+      <td class="num">${x.dur_m}분</td>
+      <td style="white-space:nowrap;">${fmtDate(x.date)}</td>
+      <td>
+        <div style="margin-bottom:4px;">
+          <span class="badge ${orgBadge}">${x.origin}</span>
+          <span class="badge ${adBadge}">${x.ad_type}</span>
+          <span class="badge b-era">${x.era}</span>
+        </div>
+        <div class="subline">${esc(x.cat)}</div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+document.querySelectorAll("button[data-f]").forEach(b => {
+  b.addEventListener("click", () => {
+    state[b.dataset.f] = b.dataset.v;
+    renderAll();
+  });
+});
+document.querySelectorAll("button[data-sort]").forEach(b => {
+  b.addEventListener("click", () => {
+    state.sort = b.dataset.sort;
+    renderAll();
+  });
+});
+selCat.addEventListener("change", () => {
+  state.cat = selCat.value;
+  renderAll();
+});
+document.getElementById("inp-q").addEventListener("input", e => {
+  state.q = e.target.value.trim();
+  renderAll();
+});
+document.getElementById("btn-copy-urls").addEventListener("click", function() {
+  const txt = currentFilteredRows.map(x => `https://www.youtube.com/watch?v=${x.id}`).join("\n");
+  copyText(txt, this, `현재 필터 ${currentFilteredRows.length}개 URL 전체 복사 완료`);
+});
+document.getElementById("btn-copy-title-urls").addEventListener("click", function() {
+  const txt = currentFilteredRows.map(x => `${x.work} | ${x.channel} (${fmtMan(x.views)}) | https://www.youtube.com/watch?v=${x.id}`).join("\n");
+  copyText(txt, this, `현재 필터 ${currentFilteredRows.length}개 제목+URL 복사 완료`);
+});
+document.getElementById("btn-reset").addEventListener("click", () => {
+  state.origin = "ALL";
+  state.ad = "ALL";
+  state.size = "ALL";
+  state.era = "ALL";
+  state.cat = "ALL";
+  state.sort = "views";
+  state.q = "";
+  document.getElementById("inp-q").value = "";
+  renderAll();
+});
+
+document.querySelectorAll("tr.clickable-row").forEach(tr => {
+  tr.addEventListener("click", () => {
+    state.origin = tr.dataset.origin;
+    state.cat = tr.dataset.cat;
+    renderAll();
+    document.getElementById("sec-all").scrollIntoView({ behavior: "smooth" });
+  });
+});
+
+renderAll();
+</script>
+</body>
+</html>
